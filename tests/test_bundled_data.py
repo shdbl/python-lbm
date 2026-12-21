@@ -16,6 +16,7 @@ from support import tempdir
 
 PROJECT = Path(__file__).resolve().parents[1]
 SOURCE_DATA = PROJECT / "packaging" / "data"
+_REAL_IMPORT_MODULE = importlib.import_module
 
 
 class BundledDataTests(unittest.TestCase):
@@ -73,7 +74,7 @@ class BundledDataTests(unittest.TestCase):
             def missing_companion(name, *args, **kwargs):
                 if name == "python_lbm_data":
                     raise ImportError(name)
-                return importlib.import_module(name, *args, **kwargs)
+                return _REAL_IMPORT_MODULE(name, *args, **kwargs)
 
             with mock.patch.dict(os.environ, {"PYTHON_LBM_DATA_DIR": ""}), \
                     mock.patch("python_lbm.data.importlib.import_module", side_effect=missing_companion), \
