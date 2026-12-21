@@ -56,7 +56,17 @@ python-lbm 是面向 64 位 Windows（Python 3.9–3.12）的线性斜压模式 
 
 ## 安装与快速检查
 
-```{include} getting-started/install-check.inc
+使用 Windows 64 位 Python 3.9–3.12。在 PowerShell 中运行下面的安装命令：
+
+```powershell
+python -m pip install python-lbm
+```
+
+安装完成后可运行下面的命令检查版本、网格与配套数据：
+
+```powershell
+python -c "import python_lbm as lbm, xarray; print(lbm.__version__, lbm.TARGET_LAT.size, lbm.TARGET_LON.size)"
+python -m python_lbm data verify
 ```
 
 [安装遇到问题？](getting-started/installation.md)

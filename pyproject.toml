@@ -44,7 +44,7 @@ python-lbm = "python_lbm.__main__:main"
 [project.urls]
 Homepage = "https://github.com/shdbl/python-lbm"
 Repository = "https://github.com/shdbl/python-lbm"
-Documentation = "https://github.com/shdbl/python-lbm/blob/main/docs/index.md"
+Documentation = "https://lbm.shdbl.eu.org/"
 Issues = "https://github.com/shdbl/python-lbm/issues"
 
 [tool.scikit-build]

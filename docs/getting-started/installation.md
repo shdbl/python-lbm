@@ -4,8 +4,20 @@ python-lbm 支持 64 位 Windows 的 CPython 3.9–3.12，可通过 PyPI 联网�
 
 ## 从 PyPI 安装
 
-```{include} install-check.inc
+使用 Windows 64 位 Python 3.9–3.12。在 PowerShell 中运行下面的安装命令（会自动安装 `python_lbm`、配套数据包 `python-lbm-data` 与常用依赖）：
+
+```powershell
+python -m pip install python-lbm
 ```
+
+安装完成后，可选运行下面的命令检查版本、网格与配套数据：
+
+```powershell
+python -c "import python_lbm as lbm, xarray; print(lbm.__version__, lbm.TARGET_LAT.size, lbm.TARGET_LON.size)"
+python -m python_lbm data verify
+```
+
+看到 **`0.1.0 64 128`** 且三份配套数据校验通过，说明可以导入 python-lbm、xarray 与 `python-lbm-data`，网格有 64 个纬度、128 个经度。检查无需启动积分。
 
 安装 `python-lbm` 会自动同时安装纯数据包 `python-lbm-data`（内含自制 NCEP 气候态、地面气压和地形资料）以及 `xarray`、`netCDF4` 等常用依赖。在任意工作目录都可直接使用 `model.basic_state(source="NCEP", months=(12, 1, 2))`；详细来源、校验与重建方法见[配套数据与分发说明](data-distribution.md)和[与原版的误差对比](../science/bundled-data.md)。
 

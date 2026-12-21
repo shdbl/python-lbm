@@ -4,7 +4,9 @@
 
 python-lbm 基于 Watanabe & Kimoto（2000）的 T42L20 CLASSIC 干线性斜压模式框架，可用于研究给定基本态下大气环流对加热、冷却等定常强迫的响应。通过统一的 Python 接口即可完成基本态准备、强迫生成、数值积分及结果分析。
 
-[用户手册](docs/index.md) · [快速开始](docs/getting-started/quickstart.md) · [实战示例](docs/examples/index.md) · [API 参考](docs/reference/api/index.md) · [数值验证](docs/science/reproduction-accuracy.md) · [GitHub 仓库](https://github.com/shdbl/python-lbm)
+**在线手册：<https://lbm.shdbl.eu.org/>**
+
+[用户手册](https://lbm.shdbl.eu.org/) · [快速开始](https://lbm.shdbl.eu.org/getting-started/quickstart.html) · [实战示例](https://lbm.shdbl.eu.org/examples/index.html) · [API 参考](https://lbm.shdbl.eu.org/reference/api/index.html) · [数值验证](https://lbm.shdbl.eu.org/science/reproduction-accuracy.html) · [GitHub 仓库](https://github.com/shdbl/python-lbm)
 
 ![原版fortran LBM 与 python-lbm 的第 30 天 200 hPa 位势高度扰动对比](docs/_static/case-a-z200.png)
 
@@ -30,7 +32,7 @@ pip install python-lbm
 
 安装后即可运行试验，所需的 Python 依赖、NCEP 气候态和地形资料会自动安装。无需另行安装原版 Fortran LBM 或下载配套气象资料。
 
-[详细安装说明](docs/getting-started/installation.md)
+[详细安装说明](https://lbm.shdbl.eu.org/getting-started/installation.html)
 
 ## 快速开始
 
@@ -62,11 +64,11 @@ print(ds.sizes)
 
 | 研究需求 | 使用指南 |
 | --- | --- |
-| 使用自己的基本态或强迫资料 | [自备气象资料](docs/examples/data.md) |
-| 改变热源位置、强度和垂直分布 | [生成强迫](docs/examples/forcing.md) |
-| 分析气温、风场和位势高度响应 | [结果分析](docs/examples/results.md) |
-| 开展敏感性试验和批量计算 | [批量试验](docs/examples/batch.md) |
-| 迁移已有的原版 Fortran LBM 试验 | [原版迁移指南](docs/tutorials/from-zero-lbm.md) |
+| 使用自己的基本态或强迫资料 | [自备气象资料](https://lbm.shdbl.eu.org/examples/data.html) |
+| 改变热源位置、强度和垂直分布 | [生成强迫](https://lbm.shdbl.eu.org/examples/forcing.html) |
+| 分析气温、风场和位势高度响应 | [结果分析](https://lbm.shdbl.eu.org/examples/results.html) |
+| 开展敏感性试验和批量计算 | [批量试验](https://lbm.shdbl.eu.org/examples/batch.html) |
+| 迁移已有的原版 Fortran LBM 试验 | [原版迁移指南](https://lbm.shdbl.eu.org/tutorials/from-zero-lbm.html) |
 
 ## 数值验证
 
@@ -74,17 +76,17 @@ print(ds.sizes)
 
 四组完整试验的对照结果表明，在已验证的配置下，两版模式计算出的气象场高度一致。各项误差统计及适用范围见以下验证文档。
 
-- [原版算法数值一致性验证](docs/science/reproduction-accuracy.md)
-- [自制气候数据与原版配套资料的比较](docs/science/bundled-data.md)
-- [验证范围与证据](docs/science/validation.md)
+- [原版算法数值一致性验证](https://lbm.shdbl.eu.org/science/reproduction-accuracy.html)
+- [自制气候数据与原版配套资料的比较](https://lbm.shdbl.eu.org/science/bundled-data.html)
+- [验证范围与证据](https://lbm.shdbl.eu.org/science/validation.html)
 
 ## 模型适用范围
 
-当前版本支持固定基本态、定常强迫下的 T42L20 CLASSIC 干模式时间积分。其他空间分辨率、直接矩阵求解、完整湿物理过程和任意时间变化强迫暂未支持。设计科研试验前请阅读[已知限制](docs/science/known-limitations.md)。
+当前版本支持固定基本态、定常强迫下的 T42L20 CLASSIC 干模式时间积分。其他空间分辨率、直接矩阵求解、完整湿物理过程和任意时间变化强迫暂未支持。设计科研试验前请阅读[已知限制](https://lbm.shdbl.eu.org/science/known-limitations.html)。
 
 ## 文档与开发
 
-完整的使用教程、示例、API 说明和科学验证均可在[用户手册](docs/index.md)中查阅。源码构建和测试见[开发指南](docs/contributing/development.md)。部分原版历史回归测试需要自行准备相应的参考数据。
+完整的使用教程、示例、API 说明和科学验证均可在[用户手册](https://lbm.shdbl.eu.org/)中查阅。源码构建和测试见[开发指南](https://lbm.shdbl.eu.org/contributing/development.html)。部分原版历史回归测试需要自行准备相应的参考数据。
 
 ## 引用与致谢
 
