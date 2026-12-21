@@ -1,0 +1,11 @@
+integrate:
+  name: short fixed-step example
+  out: ../scratch/case-example
+  basic_state: ../../input/ncepwin.t42l20
+  steady: ../../input/f.t42.grd
+  days: 1
+  fast: true
+  time_step:
+    delt: 240
+    tunit: MIN
+    intcal: 0

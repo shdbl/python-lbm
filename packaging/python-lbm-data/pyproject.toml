@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "python-lbm-data"
+version = "0.1.0"
+description = "Independently reconstructed NOAA NCEP/NCAR R1 and ETOPO5 sample climate data for python-lbm"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+keywords = ["atmospheric science", "linear baroclinic model", "python-lbm", "NCEP", "ETOPO5"]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering :: Atmospheric Science",
+]
+
+[tool.setuptools.packages.find]
+include = ["python_lbm_data*"]
+
+[tool.setuptools.package-data]
+python_lbm_data = [
+    "data/ncep.clim.y58-97.t42.grd",
+    "data/ncep.clim.y58-97.ps.t42.grd",
+    "data/grz.t42",
+    "data/provenance.json",
+    "data/comparison.json",
+    "data/README.md",
+    "data/build_example_data.py",
+]

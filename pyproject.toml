@@ -1,0 +1,61 @@
+[build-system]
+requires = ["scikit-build-core>=0.11", "nanobind==3.1.0; python_version >= '3.10'", "nanobind>=2,<3; python_version < '3.10'"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "python-lbm"
+version = "0.1.0"
+description = "python-lbm (Watanabe & Kimoto 2000) T42L20 Linear Baroclinic Model"
+readme = "PACKAGE.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.txt"]
+authors = [
+    { name = "shdbl" },
+]
+maintainers = [
+    { name = "shdbl" },
+]
+requires-python = ">=3.9,<3.13"
+keywords = ["atmospheric science", "linear baroclinic model", "python-lbm", "T42L20"]
+classifiers = [
+    "Operating System :: Microsoft :: Windows",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Atmospheric Science",
+]
+dependencies = [
+    "python-lbm-data==0.1.0",
+    "numpy>=1.24",
+    "cftime>=1.6",
+    "scipy>=1.10",
+    "netCDF4>=1.6",
+    "PyYAML>=6.0",
+    "xarray>=2023.1", "psutil>=5.9", "pint>=0.20",
+]
+
+[project.scripts]
+python-lbm = "python_lbm.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/shdbl/python-lbm"
+Repository = "https://github.com/shdbl/python-lbm"
+Documentation = "https://github.com/shdbl/python-lbm/blob/main/docs/index.md"
+Issues = "https://github.com/shdbl/python-lbm/issues"
+
+[tool.scikit-build]
+cmake.build-type = "Release"
+wheel.packages = ["python_lbm"]
+sdist.include = ["cpp/**"]
+sdist.exclude = [
+    "docs/tutorials/source-files/**",
+    "reports/**",
+    "scratch/**",
+    "dist/**",
+    "build/**",
+    "tests/tmp*",
+]

@@ -1,0 +1,31 @@
+{
+  "forcing": {
+    "out": "scratch/example-heating.grd",
+    "otmp": true,
+    "khpr": 1,
+    "xcnt": 220,
+    "ycnt": 0,
+    "xdil": 10,
+    "ydil": 30,
+    "kvpr": 2,
+    "vamp": 8,
+    "vdil": 20,
+    "vcnt": 0.45
+  },
+  "integrate": {
+    "out": "scratch/example-fixed10",
+    "basic_state": "../input/ncepwin.t42l20",
+    "days": 30,
+    "time_step": {
+      "delt": 10,
+      "tunit": "MIN",
+      "intcal": 0,
+      "inistp": 2
+    },
+    "fast": true
+  },
+  "postprocess": {
+    "opl": true,
+    "netcdf": true
+  }
+}

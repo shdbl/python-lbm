@@ -1,0 +1,34 @@
+! model.basic_state 中的 months=(12, 1, 2) 对应 kmo=12, navg=3。
+! ousez=t 时按高度场和地形计算地面气压。
+&nmncp
+ cncep='data/ncep.clim.y58-97.t42.grd', cncep2='data/ncep.clim.y58-97.ps.t42.grd',
+ calt='data/grz.t42', kmo=12, navg=3, ozm=f, osw=f, ousez=t
+&end
+! cbs0 是积分要读取的基本态，cbs 供查看格点场。
+&nmbs
+ cbs0='shared/ncepwin.t42l20', cbs='shared/ncepwin.t42l20.grd'
+&end
+
+! model.heating 的 out 对应 cfg。cfg 保存定常强迫，运行脚本通过 SFRC 读取它。
+&nmfin
+ cfm='shared/heating.mat', cfg='shared/heating.grd', fact=5*1.0
+&end
+! 只给温度方程加热，其余变量不施加强迫。
+&nmvar ovor=f, odiv=f, otmp=t, ops=f, osph=f &end
+! lon、lat 对应 xcnt、ycnt，radius 对应 xdil、ydil。
+! 水平中心为 200°E、10°N，经纬向半径为 30°、15°。
+&nmhpr khpr=1, hamp=1., xdil=30., ydil=15., xcnt=200., ycnt=10. &end
+! amplitude 对应 hamp × vamp，sigma_peak 对应 vcnt。
+! 垂直方向采用高斯分布，在 σ = 0.5 处达到 8 K/day。
+&nmvpr kvpr=2, vamp=8., vdil=17., vcnt=0.5 &end
+&nmall owall=t &end
+&nmcls oclassic=t &end
+
+! gt2gr 读取各变量的日平均文件，输出气压层结果 result.grd。
+&nmfgt
+ cfs='runs/original/psi', cfc='runs/original/chi',
+ cfu='runs/original/u',   cfv='runs/original/v',
+ cfw='runs/original/w',   cft='runs/original/t',
+ cfz='runs/original/z',   cfp='runs/original/p',
+ cfo='runs/original/result.grd', fact=14*1.0, opl=t
+&end

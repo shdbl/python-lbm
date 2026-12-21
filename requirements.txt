@@ -1,0 +1,8 @@
+numpy>=1.24
+cftime>=1.6
+scipy>=1.10
+netCDF4>=1.6
+PyYAML>=6.0
+xarray>=2023.1
+psutil>=5.9
+pint>=0.20

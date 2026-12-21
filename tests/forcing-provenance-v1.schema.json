@@ -1,0 +1,307 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/shdbl/python-lbm/tests/forcing-provenance-v1.schema.json",
+  "title": "python-lbm steady forcing v1 provenance sidecar",
+  "description": "JSON Schema for GRD and NetCDF steady forcing provenance sidecars.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "kind", "format", "producer", "created_at",
+    "inputs", "output", "layout", "fields", "horizontal", "vertical",
+    "field_order", "planes_per_case", "record_bytes", "warnings"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "kind": {"const": "steady_forcing"},
+    "format": {"enum": ["grd", "netcdf"]},
+    "producer": {"const": "python_lbm.forcing_v1"},
+    "python_lbm_version": {"type": ["string", "null"]},
+    "git_commit": {"type": ["string", "null"]},
+    "git_dirty": {"type": ["boolean", "null"]},
+    "created_at": {
+      "type": "string",
+      "description": "UTC ISO-8601 timestamp; excluded from deterministic content comparisons."
+    },
+    "run_id": {"type": ["string", "null"]},
+    "command": {"type": ["array", "null"], "items": {"type": "string"}},
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {"enum": ["netcdf", "xarray", "numpy", "grd"]},
+        "path": {"type": ["string", "null"]},
+        "metadata": {"type": "object"}
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "description": "Input files read by the operation; empty for in-memory API inputs.",
+      "items": {"$ref": "#/$defs/fileHash"}
+    },
+    "output": {"$ref": "#/$defs/outputRecord"},
+    "layout": {
+      "enum": ["classic", "classic_q"],
+      "description": "classic = v20,d20,t20,p1 (61 planes); classic_q = plus q20 (81 planes)."
+    },
+    "case": {"type": "integer", "minimum": 1, "default": 1},
+    "case_count": {"type": ["integer", "null"], "minimum": 1},
+    "field_order": {
+      "type": "array",
+      "items": {"enum": ["v", "d", "t", "p", "q"]},
+      "minItems": 4,
+      "maxItems": 5
+    },
+    "planes_per_case": {"type": "integer", "enum": [61, 81]},
+    "record_bytes": {"type": "integer", "enum": [32776]},
+    "fields": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "d", "t", "p"],
+      "properties": {
+        "v": {"$ref": "#/$defs/fieldRecord"},
+        "d": {"$ref": "#/$defs/fieldRecord"},
+        "t": {"$ref": "#/$defs/fieldRecord"},
+        "p": {"$ref": "#/$defs/fieldRecord"},
+        "q": {"$ref": "#/$defs/fieldRecord"}
+      }
+    },
+    "horizontal": {"$ref": "#/$defs/horizontalRecord"},
+    "vertical": {"$ref": "#/$defs/verticalRecord"},
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "legacy_io_forcing_readable": {"type": "boolean"},
+        "q_in_classic": {"const": false},
+        "notes": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "user_metadata": {"type": "object"},
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "notes": {"type": "array", "items": {"type": "string"}}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "fileHash": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "size"],
+      "properties": {
+        "path": {"type": "string"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "size": {"type": "integer", "minimum": 0},
+        "kind": {"type": ["string", "null"]},
+        "role": {"type": ["string", "null"]},
+        "sha256_status": {"enum": ["recorded", "not_applicable"]}
+      }
+    },
+    "outputRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "size", "dtype", "shape", "layout", "records"],
+      "properties": {
+        "path": {"type": "string"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "size": {"type": "integer", "minimum": 0},
+        "dtype": {"enum": [">f4", "float32"]},
+        "shape": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["lat", "lon", "levels"],
+          "properties": {
+            "lat": {"const": 64},
+            "lon": {"const": 128},
+            "levels": {"type": "object", "additionalProperties": {"type": "integer"}}
+          }
+        },
+        "layout": {"enum": ["classic", "classic_q"]},
+        "records": {"type": "integer", "enum": [0, 61, 81]},
+        "format": {"const": "netcdf"},
+        "file_format": {"const": "NETCDF4"},
+        "normalized_sha256": {"$ref": "#/$defs/sha256"},
+        "writing_order": {
+          "type": "array",
+          "items": {"enum": ["v", "d", "t", "p", "q"]}
+        }
+      }
+    },
+    "fieldRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role", "shape", "dims", "dtype", "units", "units_status",
+        "unit_policy", "conversion", "finite", "missing_policy"
+      ],
+      "properties": {
+        "role": {
+          "enum": [
+            "vorticity_tendency", "divergence_tendency",
+            "temperature_tendency", "log_surface_pressure_tendency",
+            "specific_humidity_tendency"
+          ]
+        },
+        "source_name": {"type": ["string", "null"]},
+        "shape": {
+          "type": "array",
+          "items": {"type": "integer", "minimum": 1},
+          "minItems": 2,
+          "maxItems": 3
+        },
+        "dims": {
+          "type": "array",
+          "items": {"enum": ["sigma", "lat", "lon"]},
+          "minItems": 2,
+          "maxItems": 3
+        },
+        "dtype": {"enum": ["float32", "float64"]},
+        "units": {"type": ["string", "null"]},
+        "units_status": {"enum": ["declared", "undeclared"]},
+        "source_units": {"type": ["string", "null"]},
+        "unit_policy": {"enum": ["strict", "convert"]},
+        "conversion": {"$ref": "#/$defs/unitConversion"},
+        "broadcast": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["policy", "from_shape", "to_shape"],
+              "properties": {
+                "policy": {"const": "constant"},
+                "from_shape": {"type": "array", "items": {"type": "integer"}},
+                "to_shape": {"type": "array", "items": {"type": "integer"}}
+              }
+            }
+          ]
+        },
+        "finite": {"const": true},
+        "missing_policy": {"const": "error"},
+        "source_dtype": {"type": ["string", "null"]},
+        "intermediate_dtype": {"enum": ["float64", "float32", "none"]},
+        "cast_roundoff_max_abs": {"type": ["number", "null"]},
+        "diagnostics": {"$ref": "#/$defs/diagnostics"}
+      }
+    },
+    "unitConversion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "source", "target", "factor", "pint_used", "exact"],
+      "properties": {
+        "mode": {"enum": ["none", "explicit"]},
+        "source": {"type": ["string", "null"]},
+        "target": {"type": ["string", "null"]},
+        "factor": {"type": ["number", "null"]},
+        "pint_used": {"type": "boolean"},
+        "exact": {"type": "boolean"},
+        "basis": {"type": ["string", "null"]}
+      }
+    },
+    "diagnostics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "data_modified_by_diagnostics": {"const": false},
+        "source_integral": {"type": ["number", "null"]},
+        "target_integral": {"type": ["number", "null"]},
+        "integral_relative_change": {"type": ["number", "null"]},
+        "source_min": {"type": ["number", "null"]},
+        "source_max": {"type": ["number", "null"]},
+        "target_min": {"type": ["number", "null"]},
+        "target_max": {"type": ["number", "null"]},
+        "signed_peak_value": {"type": ["number", "null"]},
+        "signed_peak_location": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["level", "lat", "lon"],
+              "properties": {
+                "level": {"type": ["integer", "null"]},
+                "lat": {"type": ["number", "null"]},
+                "lon": {"type": ["number", "null"]},
+                "index": {"type": ["array", "null"], "items": {"type": "integer"}}
+              }
+            }
+          ]
+        },
+        "negative_area": {"type": ["number", "null"]},
+        "negative_fraction": {"type": ["number", "null"]},
+        "time_axis_present": {"const": false},
+        "finite": {"const": true}
+      }
+    },
+    "horizontalRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "regridded", "grid_match", "extrapolation", "conservative", "target"],
+      "properties": {
+        "method": {"const": "bilinear"},
+        "regridded": {"type": "boolean"},
+        "grid_match": {"type": "boolean"},
+        "grid_match_tolerance_degrees": {"const": 0.001},
+        "extrapolation": {"const": false},
+        "conservative": {"const": false},
+        "target": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["grid", "shape", "lat_units", "lat_order", "lon_units", "lon_convention"],
+          "properties": {
+            "grid": {"const": "T42 Gaussian"},
+            "shape": {"const": [64, 128]},
+            "lat_units": {"const": "degrees_north"},
+            "lat_order": {"const": "north_to_south"},
+            "lon_units": {"const": "degrees_east"},
+            "lon_convention": {"const": "0..360"},
+            "lat_values": {"type": "array", "items": {"type": "number"}},
+            "lon_values": {"type": "array", "items": {"type": "number"}}
+          }
+        },
+        "source_summary": {
+          "type": "object",
+          "properties": {
+            "lat": {"$ref": "#/$defs/sourceCoordSummary"},
+            "lon": {"$ref": "#/$defs/sourceCoordSummary"},
+            "normalization": {"type": "array", "items": {"type": "string"}},
+            "area_weight_convention": {"type": ["string", "null"]}
+          }
+        },
+        "notes": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "sourceCoordSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dim": {"type": ["string", "null"]},
+        "units": {"type": ["string", "null"]},
+        "order": {"type": ["string", "null"]},
+        "direction": {"type": ["string", "null"]},
+        "convention": {"type": ["string", "null"]},
+        "coverage_degrees": {"type": ["number", "null"]},
+        "periodic": {"type": ["boolean", "null"]},
+        "size": {"type": ["integer", "null"]},
+        "values": {"type": ["array", "null"], "items": {"type": "number"}}
+      }
+    },
+    "verticalRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sigma_convention", "levels", "order", "vertical_interpolation",
+        "source", "target_sigma"
+      ],
+      "properties": {
+        "sigma_convention": {"enum": ["model_formula", "classic_sig20"]},
+        "levels": {"const": 20},
+        "order": {"const": "bottom_to_top"},
+        "vertical_interpolation": {"const": "none"},
+        "source": {"enum": ["sigma", "grd_undeclared"]},
+        "target_sigma": {"enum": ["vertical.SIG", "make_basic.SIG20", "unknown"]},
+        "sigma_values": {"type": "array", "items": {"type": "number"}},
+        "conversion": {"const": "none"}
+      }
+    }
+  }
+}

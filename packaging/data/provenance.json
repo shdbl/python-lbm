@@ -1,0 +1,73 @@
+{
+  "dataset": "python-lbm independently reconstructed NCEP/NCAR R1 climatology and ETOPO5 terrain",
+  "period": "1958-01 through 1997-12 inclusive",
+  "processing": {
+    "climatology": "calendar-month arithmetic mean, bilinear interpolation from regular 2.5-degree grid to T42 Gaussian, K and kg/kg",
+    "surface_pressure": "calendar-month arithmetic mean, regular-grid bilinear interpolation, hPa",
+    "terrain": "ocean negative relief clipped to zero, area-weighted Gaussian grid cells, T42 harmonic projection and two [1-(n/42)^4] tapers"
+  },
+  "sources": [
+    {
+      "file": "hgt.mon.mean.nc",
+      "url": "https://psl.noaa.gov/thredds/fileServer/Datasets/ncep.reanalysis.derived/pressure/hgt.mon.mean.nc",
+      "sha256": "4397bb104cb05594a959be0f0e32b0650efa7c7092380982d77714bb392db42c"
+    },
+    {
+      "file": "rhum.mon.mean.nc",
+      "url": "https://psl.noaa.gov/thredds/fileServer/Datasets/ncep.reanalysis.derived/pressure/rhum.mon.mean.nc",
+      "sha256": "c0abd3594ab9ac0db5e79d7c5292ee6dbcda638a071488bcaad81bec5270ac3d"
+    },
+    {
+      "file": "shum.mon.mean.nc",
+      "url": "https://psl.noaa.gov/thredds/fileServer/Datasets/ncep.reanalysis.derived/pressure/shum.mon.mean.nc",
+      "sha256": "d7ddc5ca13769a25f67ac3c57e761225656578b36fc121938a0e806e0793246b"
+    },
+    {
+      "file": "air.mon.mean.nc",
+      "url": "https://psl.noaa.gov/thredds/fileServer/Datasets/ncep.reanalysis.derived/pressure/air.mon.mean.nc",
+      "sha256": "26073579e9571143f6d61cc13ec0285bfa64643be7cdb13ca29eb4341b28caea"
+    },
+    {
+      "file": "uwnd.mon.mean.nc",
+      "url": "https://psl.noaa.gov/thredds/fileServer/Datasets/ncep.reanalysis.derived/pressure/uwnd.mon.mean.nc",
+      "sha256": "143f4a53f30695fc49e0d33561970b2ce621d2d2dcc76eb2917d0422845f147d"
+    },
+    {
+      "file": "vwnd.mon.mean.nc",
+      "url": "https://psl.noaa.gov/thredds/fileServer/Datasets/ncep.reanalysis.derived/pressure/vwnd.mon.mean.nc",
+      "sha256": "1a8af626762efa60a6a240d1973ba64208c3c5d22a648abd3f175b647572cd47"
+    },
+    {
+      "file": "omega.mon.mean.nc",
+      "url": "https://psl.noaa.gov/thredds/fileServer/Datasets/ncep.reanalysis.derived/pressure/omega.mon.mean.nc",
+      "sha256": "cb4bd02e15841d37bca6268a8192ad1ff0b511c710c9e4a222bfcbfd76255b4f"
+    },
+    {
+      "file": "pres.mon.mean.nc",
+      "url": "https://psl.noaa.gov/thredds/fileServer/Datasets/ncep.reanalysis.derived/surface/pres.mon.mean.nc",
+      "sha256": "fcc3c19abeebaaf099948ac90c3457d5717ea602df5e182f101aecb4873b752e"
+    },
+    {
+      "file": "ETOPO5.DAT",
+      "url": "https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO5/TOPO/ETOPO5/ETOPO5.DAT",
+      "sha256": "471d3dd534144aa9a6551fe3e76320a06a45dade6fd8d45f7d6ad981d59f93c3"
+    }
+  ],
+  "outputs": [
+    {
+      "file": "ncep.clim.y58-97.t42.grd",
+      "bytes": 37757952,
+      "sha256": "d5b9ac43076e6ee264524884ea1bdd9574d7002b266907ec9b4e9f90445dc7fd"
+    },
+    {
+      "file": "ncep.clim.y58-97.ps.t42.grd",
+      "bytes": 393312,
+      "sha256": "c650b57ce5248e83c96dcc2f11b9053ffbbfad32e5fe4bc547f7ceeb31fd6550"
+    },
+    {
+      "file": "grz.t42",
+      "bytes": 33808,
+      "sha256": "d4cab0b8092e3ed590c59e40161a1a5582dc472e2246eeba82f4399cdf01f5b1"
+    }
+  ]
+}

@@ -1,0 +1,850 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:python_lbm:experiment:1",
+  "title": "python-lbm experiment configuration",
+  "description": "Structural schema for the python-lbm experiment format. Cross-field rules are enforced by python_lbm.config.validate_config.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"type": "integer", "const": 1},
+    "basic": {"$ref": "#/$defs/basic"},
+    "forcing": {"$ref": "#/$defs/forcing"},
+    "integrate": {"$ref": "#/$defs/integrate"},
+    "postprocess": {"$ref": "#/$defs/postprocess"},
+    "redistribute": {"$ref": "#/$defs/redistribute"}
+  },
+  "$defs": {
+    "path": {"type": "string", "minLength": 1},
+    "pathOrNull": {"type": ["string", "null"], "minLength": 1},
+    "heatingPattern": {
+      "type": "array", "minItems": 64, "maxItems": 64,
+      "items": {
+        "type": "array", "minItems": 128, "maxItems": 128,
+        "items": {"type": "number"}
+      }
+    },
+    "heatingInput": {
+      "oneOf": [{"$ref": "#/$defs/path"}, {"$ref": "#/$defs/heatingPattern"}]
+    },
+    "unit": {
+      "type": "string",
+      "pattern": "^(?:[Ss][Ee][Cc]|[Mm][Ii][Nn]|[Hh][Oo][Uu][Rr]|[Dd][Aa][Yy])$"
+    },
+    "calendarUnit": {
+      "type": "string",
+      "pattern": "^(?:[Ss][Ee][Cc]|[Mm][Ii][Nn]|[Hh][Oo][Uu][Rr]|[Dd][Aa][Yy]|[Mm][Oo][Nn]|[Yy][Ee][Aa][Rr])$"
+    },
+    "sixInts": {
+      "type": "array",
+      "prefixItems": [
+        {"type": "integer"}, {"type": "integer"}, {"type": "integer"},
+        {"type": "integer"}, {"type": "integer"}, {"type": "integer"}
+      ],
+      "minItems": 6,
+      "maxItems": 6
+    },
+    "sixIntsOrNull": {
+      "oneOf": [{"$ref": "#/$defs/sixInts"}, {"type": "null"}]
+    },
+    "dateOrNull": {
+      "oneOf": [
+        {"$ref": "#/$defs/sixInts"},
+        {"type": "string", "minLength": 1},
+        {"type": "null"}
+      ]
+    },
+    "positiveNumberOrNull": {
+      "oneOf": [
+        {"type": "number", "exclusiveMinimum": 0},
+        {"type": "null"}
+      ]
+    },
+    "numberProfile": {
+      "type": "array",
+      "items": {"type": "number"},
+      "minItems": 20,
+      "maxItems": 20
+    },
+    "positiveProfileOrNull": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {"type": "number", "exclusiveMinimum": 0},
+          {"type": "null"}
+        ]
+      },
+      "minItems": 20,
+      "maxItems": 20
+    },
+    "historyVar": {
+      "enum": ["psi", "chi", "u", "v", "w", "t", "z", "p"]
+    },
+    "historyEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "file": {"$ref": "#/$defs/path"},
+        "tintv": {"type": "number", "exclusiveMinimum": 0},
+        "tavrg": {"type": "number"},
+        "tunit": {"$ref": "#/$defs/calendarUnit"},
+        "fact": {"type": "number"},
+        "dfmt": {"enum": ["UR4", "UR8"]},
+        "square": {"type": "boolean"},
+        "psmlt": {"type": "boolean"},
+        "start": {"$ref": "#/$defs/sixIntsOrNull"},
+        "end": {"$ref": "#/$defs/sixIntsOrNull"},
+        "xsel": {"type": "integer"},
+        "ysel": {"type": "integer"},
+        "zsel": {"type": "integer"},
+        "diur": {"type": "integer"}
+      }
+    },
+    "timeStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "delt": {"type": "number", "exclusiveMinimum": 0},
+        "tunit": {"$ref": "#/$defs/unit"},
+        "inistp": {"type": "integer", "minimum": 0},
+        "intcal": {"type": "number"},
+        "dtmin": {"type": "number", "exclusiveMinimum": 0},
+        "dtlcm": {"type": "number", "exclusiveMinimum": 0},
+        "safer": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "dissipation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "order": {"enum": [2, 4, 6, 8]},
+        "tefold_days": {"type": "number", "exclusiveMinimum": 0},
+        "tfil": {"type": "number", "minimum": 0, "exclusiveMaximum": 0.5},
+        "otpdif": {"type": "boolean"},
+        "oqpdif": {"type": "boolean"},
+        "ofrich": {"type": "boolean"},
+        "ddragv": {"$ref": "#/$defs/numberProfile"},
+        "ddragd": {"$ref": "#/$defs/numberProfile"},
+        "ddragt": {"$ref": "#/$defs/numberProfile"},
+        "ddragq": {"$ref": "#/$defs/numberProfile"},
+        "vdifv": {"$ref": "#/$defs/numberProfile"},
+        "vdifd": {"$ref": "#/$defs/numberProfile"},
+        "vdift": {"$ref": "#/$defs/numberProfile"},
+        "vdifq": {"$ref": "#/$defs/numberProfile"},
+        "tefv_days": {"$ref": "#/$defs/positiveNumberOrNull"},
+        "tefd_days": {"$ref": "#/$defs/positiveNumberOrNull"},
+        "teft_days": {"$ref": "#/$defs/positiveNumberOrNull"},
+        "tefq_days": {"$ref": "#/$defs/positiveNumberOrNull"},
+        "orderk": {
+          "type": "array",
+          "items": {"enum": [2, 4, 6, 8, null]},
+          "minItems": 20,
+          "maxItems": 20
+        },
+        "tefolk_days": {"$ref": "#/$defs/positiveProfileOrNull"},
+        "tefvk_days": {"$ref": "#/$defs/positiveProfileOrNull"},
+        "tefdk_days": {"$ref": "#/$defs/positiveProfileOrNull"},
+        "teftk_days": {"$ref": "#/$defs/positiveProfileOrNull"},
+        "tefqk_days": {"$ref": "#/$defs/positiveProfileOrNull"},
+        "ray0_days": {"type": "number", "minimum": 0},
+        "ray0d_days": {
+          "oneOf": [{"type": "number", "minimum": 0}, {"type": "null"}]
+        },
+        "raylei_days": {"$ref": "#/$defs/positiveProfileOrNull"},
+        "rayled_days": {"$ref": "#/$defs/positiveProfileOrNull"},
+        "oraycl": {"type": "boolean"},
+        "raycl0_days": {"type": "number", "exclusiveMinimum": 0},
+        "z_sclh_m": {"type": "number", "exclusiveMinimum": 0},
+        "rz_sclh_m": {"type": "number", "exclusiveMinimum": 0},
+        "rzofts_m": {"type": ["number", "null"]}
+      }
+    },
+    "physicalConstants": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cp": {"type": "number", "exclusiveMinimum": 0},
+        "rair": {"type": "number", "exclusiveMinimum": 0},
+        "rvap": {"type": "number", "exclusiveMinimum": 0},
+        "er": {"type": "number", "exclusiveMinimum": 0},
+        "grav": {"type": "number", "exclusiveMinimum": 0},
+        "el": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "basic": {
+      "type": "object",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "required": ["cncep"],
+              "properties": {
+                "cncep": {"$ref": "#/$defs/path"},
+                "cecm": {"type": "null"}
+              }
+            },
+            {
+              "required": ["cecm"],
+              "properties": {
+                "cecm": {"$ref": "#/$defs/path"},
+                "cncep": {"type": "null"}
+              }
+            }
+          ]
+        },
+        {
+          "if": {
+            "required": ["cecm"],
+            "properties": {"cecm": {"type": "string", "minLength": 1}}
+          },
+          "then": {
+            "required": ["calt"],
+            "properties": {
+              "calt": {"$ref": "#/$defs/path"},
+              "ousez": {"type": "null"},
+              "cncep2": {"type": "null"}
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["cncep"],
+            "properties": {"cncep": {"type": "string", "minLength": 1}}
+          },
+          "then": {
+            "allOf": [
+              {
+                "if": {
+                  "required": ["ousez"],
+                  "properties": {"ousez": {"const": false}}
+                },
+                "then": {
+                  "required": ["cncep2"],
+                  "properties": {"cncep2": {"$ref": "#/$defs/path"}}
+                },
+                "else": {
+                  "required": ["calt"],
+                  "properties": {
+                    "calt": {"$ref": "#/$defs/path"},
+                    "cncep2": {"type": "null"}
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "cncep": {"$ref": "#/$defs/pathOrNull"},
+        "cncep2": {"$ref": "#/$defs/pathOrNull"},
+        "cecm": {"$ref": "#/$defs/pathOrNull"},
+        "calt": {"$ref": "#/$defs/pathOrNull"},
+        "cbs0": {"$ref": "#/$defs/pathOrNull"},
+        "cbs": {"$ref": "#/$defs/pathOrNull"},
+        "intermediates": {"$ref": "#/$defs/pathOrNull"},
+        "kmo": {"type": "integer", "minimum": 1, "maximum": 12},
+        "navg": {"type": "integer", "minimum": 1, "maximum": 12},
+        "ozm": {"type": "boolean"},
+        "osw": {"type": "boolean"},
+        "onh": {"type": "boolean"},
+        "osh": {"type": "boolean"},
+        "ousez": {"type": ["boolean", "null"]},
+        "smooth_degree": {
+          "oneOf": [
+            {"type": "integer", "minimum": 1, "maximum": 42},
+            {"type": "null"}
+          ]
+        }
+      }
+    },
+    "forcing": {
+      "type": "object",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {"required": ["real_heat_input"]},
+          "then": {
+            "required": ["khpr"],
+            "properties": {"khpr": {"const": 5}},
+            "not": {"anyOf": [{"required": ["real_heat"]}, {"required": ["real_heat_provenance"]}]}
+          }
+        },
+        {
+          "if": {"required": ["conversion"]},
+          "then": {"required": ["out"], "maxProperties": 2}
+        },
+        {
+          "if": {
+            "required": ["khpr"],
+            "properties": {"khpr": {"const": 5}}
+          },
+          "then": {
+            "anyOf": [{"required": ["real_heat"]}, {"required": ["real_heat_input"]}],
+            "properties": {"real_heat": {"$ref": "#/$defs/heatingInput"}}
+          }
+        },
+        {
+          "if": {
+            "required": ["real_heat"],
+            "properties": {"real_heat": {"type": ["string", "array"]}}
+          },
+          "then": {
+            "required": ["khpr"],
+            "properties": {"khpr": {"const": 5}}
+          }
+        },
+        {
+          "if": {
+            "required": ["legacy_index"],
+            "properties": {"legacy_index": {"const": true}}
+          },
+          "then": {
+            "required": ["khpr"],
+            "properties": {"khpr": {"const": 5}}
+          }
+        },
+        {
+          "if": {
+            "required": ["azmannual"],
+            "properties": {"azmannual": {"type": "array"}}
+          },
+          "then": {
+            "required": ["kvpr"],
+            "properties": {"kvpr": {"const": 5}}
+          }
+        },
+        {
+          "if": {
+            "required": ["kvpr"],
+            "properties": {"kvpr": {"const": 5}}
+          },
+          "then": {
+            "required": ["azmannual"],
+            "properties": {
+              "azmannual": {
+                "type": "array",
+                "items": {"type": "number"},
+                "minItems": 20,
+                "maxItems": 20
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["khpr"],
+            "properties": {"khpr": {"const": 1}}
+          },
+          "then": {
+            "properties": {
+              "xdil": {"exclusiveMinimum": 0},
+              "ydil": {"exclusiveMinimum": 0}
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["khpr"],
+            "properties": {"khpr": {"const": 2}}
+          },
+          "then": {
+            "properties": {"ydil": {"exclusiveMinimum": 0}}
+          }
+        }
+      ],
+      "properties": {
+        "out": {"$ref": "#/$defs/path"},
+        "conversion": {"$ref": "#/$defs/forcingConversion"},
+        "cfm": {"$ref": "#/$defs/pathOrNull"},
+        "owall": {"type": "boolean"},
+        "ovor": {"type": "boolean"},
+        "odiv": {"type": "boolean"},
+        "otmp": {"type": "boolean"},
+        "ops": {"type": "boolean"},
+        "osph": {"type": "boolean"},
+        "oclassic": {"type": "boolean"},
+        "khpr": {"enum": [1, 2, 5]},
+        "hamp": {"type": "number"},
+        "xdil": {"type": "number"},
+        "ydil": {"type": "number"},
+        "xcnt": {"type": "number"},
+        "ycnt": {"type": "number"},
+        "kvpr": {"enum": [1, 2, 3, 5]},
+        "vamp": {"type": "number"},
+        "vdil": {"type": "number"},
+        "vcnt": {"type": "number"},
+        "real_heat": {
+          "oneOf": [{"$ref": "#/$defs/heatingInput"}, {"type": "null"}]
+        },
+        "real_heat_input": {
+          "type": "object", "required": ["source"], "additionalProperties": false,
+          "properties": {
+            "source": {"$ref": "#/$defs/conversionInput"},
+            "options": {"type": "object", "propertyNames": {
+              "enum": ["units", "lat", "lon", "lat_units", "lon_units", "lat_dim", "lon_dim", "assume_target", "metadata"]
+            }}
+          }
+        },
+        "real_heat_provenance": {"type": "object"},
+        "azmannual": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {"type": "number"},
+              "minItems": 20,
+              "maxItems": 20
+            },
+            {"type": "null"}
+          ]
+        },
+        "legacy_index": {"type": "boolean"},
+        "s2d": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "forcingConversion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "source"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "sigma",
+            "pressure"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/conversionInput"
+        },
+        "surface_pressure": {
+          "$ref": "#/$defs/conversionInput"
+        },
+        "terrain": {
+          "$ref": "#/$defs/conversionInput"
+        },
+        "options": {
+          "type": "object"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "sigma"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "surface_pressure"
+                  ]
+                },
+                {
+                  "required": [
+                    "terrain"
+                  ]
+                }
+              ]
+            },
+            "properties": {
+              "options": {
+                "propertyNames": {
+                  "enum": [
+                    "allow_extra_fields",
+                    "assume_target",
+                    "broadcast_2d",
+                    "case",
+                    "field_dims",
+                    "lat",
+                    "lat_dim",
+                    "lat_units",
+                    "layout",
+                    "level_dim",
+                    "lon",
+                    "lon_dim",
+                    "lon_units",
+                    "metadata",
+                    "method",
+                    "p_level_dim",
+                    "p_singleton",
+                    "regrid",
+                    "sidecar",
+                    "sigma",
+                    "sigma_convention",
+                    "sigma_units",
+                    "singleton_ok",
+                    "source_format",
+                    "unit_policy",
+                    "units",
+                    "verify_sidecar"
+                  ]
+                },
+                "properties": {
+                  "layout": {
+                    "const": "classic"
+                  },
+                  "verify_sidecar": {
+                    "const": true
+                  },
+                  "sidecar": {
+                    "$ref": "#/$defs/path"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "pressure"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "options": {
+                "propertyNames": {
+                  "enum": [
+                    "assume_target",
+                    "lat",
+                    "lat_units",
+                    "lon",
+                    "lon_units",
+                    "metadata",
+                    "pressure_levels",
+                    "pressure_units",
+                    "ps_source",
+                    "ps_units",
+                    "regrid",
+                    "terrain_units",
+                    "unit_policy",
+                    "units",
+                    "variable",
+                    "vertical_method"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "conversionInput": {
+      "oneOf": [
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["kind", "path", "sha256"],
+          "properties": {
+            "kind": {"const": "netcdf_snapshot"},
+            "path": {"$ref": "#/$defs/path"},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+          }
+        },
+        {
+          "$ref": "#/$defs/path"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "path"
+          ],
+          "properties": {
+            "kind": {
+              "const": "file"
+            },
+            "path": {
+              "$ref": "#/$defs/path"
+            },
+            "variable": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "values",
+            "dtype"
+          ],
+          "properties": {
+            "kind": {
+              "const": "array"
+            },
+            "values": {
+              "type": "array"
+            },
+            "dtype": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "values",
+            "dtype",
+            "dims",
+            "coords",
+            "attrs"
+          ],
+          "properties": {
+            "kind": {
+              "const": "dataarray"
+            },
+            "values": {
+              "type": "array"
+            },
+            "dtype": {
+              "type": "string"
+            },
+            "dims": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "coords": {
+              "type": "object"
+            },
+            "attrs": {
+              "type": "object"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "fields"
+          ],
+          "properties": {
+            "kind": {
+              "const": "fields"
+            },
+            "fields": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "$ref": "#/$defs/conversionInput"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "initWindow": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tunit": {"$ref": "#/$defs/unit"},
+        "tinit": {"$ref": "#/$defs/dateOrNull"},
+        "dtbfr": {"type": "number", "minimum": 0},
+        "dtaftr": {"type": "number", "minimum": 0}
+      }
+    },
+    "restartSchedule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "file": {"$ref": "#/$defs/path"},
+        "tintv": {"type": "number", "exclusiveMinimum": 0},
+        "tunit": {"$ref": "#/$defs/calendarUnit"},
+        "overwt": {"type": "boolean"},
+        "start": {"$ref": "#/$defs/sixIntsOrNull"}
+      }
+    },
+    "integrate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "out": {"$ref": "#/$defs/path"},
+        "days": {"type": "integer", "minimum": 1},
+        "scale": {"type": "number"},
+        "fast": {"type": "boolean"},
+        "backend": {"enum": ["auto", "cpp", "python"]},
+        "threads": {"type": ["integer", "null"], "minimum": 1},
+        "time_step": {"$ref": "#/$defs/timeStep"},
+        "dissipation": {"$ref": "#/$defs/dissipation"},
+        "constants": {"$ref": "#/$defs/physicalConstants"},
+        "basic_state": {"$ref": "#/$defs/pathOrNull"},
+        "steady": {"$ref": "#/$defs/pathOrNull"},
+        "steady_case": {"type": "integer", "minimum": 1},
+        "steady_enabled": {"type": "boolean"},
+        "initial": {"$ref": "#/$defs/pathOrNull"},
+        "initial_case": {"type": "integer", "minimum": 1},
+        "initial_vordiv": {"type": "boolean"},
+        "force_end_day": {"$ref": "#/$defs/positiveNumberOrNull"},
+        "terrain": {"type": ["string", "null"]},
+        "start_date": {"$ref": "#/$defs/dateOrNull"},
+        "end_date": {"$ref": "#/$defs/dateOrNull"},
+        "duration": {"type": ["number", "null"]},
+        "duration_unit": {"$ref": "#/$defs/calendarUnit"},
+        "calendar": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "oauto": {"type": "boolean"},
+            "ogrego": {"type": "boolean"},
+            "oideal": {"type": "boolean"},
+            "idaymo": {"type": "integer", "minimum": 1},
+            "imonyr": {"type": "integer", "minimum": 1},
+            "operpt": {"type": "boolean"},
+            "iyrpp": {"type": "integer", "minimum": 0},
+            "imonpp": {"type": "integer", "minimum": 1, "maximum": 12},
+            "idaypp": {"type": "integer", "minimum": 1, "maximum": 31},
+            "isecmn": {"type": "integer", "minimum": 1},
+            "iminhr": {"type": "integer", "minimum": 1},
+            "ihrday": {"type": "integer", "minimum": 1}
+          }
+        },
+        "perpet": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {"type": "integer"},
+              "minItems": 6,
+              "maxItems": 6
+            },
+            {"type": "null"}
+          ]
+        },
+        "fsend": {"$ref": "#/$defs/sixIntsOrNull"},
+        "init_window": {"$ref": "#/$defs/initWindow"},
+        "name": {"type": "string"},
+        "checks": {"type": "boolean"},
+        "checks_all": {"type": "boolean"},
+        "monitor": {"type": "boolean"},
+        "history": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/historyVar"}
+        },
+        "restart": {"$ref": "#/$defs/pathOrNull"},
+        "history_files": {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/historyVar"},
+          "additionalProperties": {"$ref": "#/$defs/historyEntry"}
+        },
+        "history_defaults": {"$ref": "#/$defs/historyEntry"},
+        "restart_schedule": {"$ref": "#/$defs/restartSchedule"},
+        "tbar0": {"$ref": "#/$defs/positiveNumberOrNull"},
+        "day_length_seconds": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "postGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "opl": {"type": "boolean"},
+        "fact": {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/historyVar"},
+          "additionalProperties": {"type": "number"}
+        },
+        "filename": {"$ref": "#/$defs/path"},
+        "netcdf": {"type": "boolean"},
+        "nc_name": {"$ref": "#/$defs/path"},
+        "pressure_levels_hpa": {
+          "oneOf": [
+            {"type": "array", "minItems": 1, "maxItems": 100, "items": {"type": "number"}},
+            {"type": "null"}
+          ]
+        },
+        "pressure_interpolation": {"enum": ["linear", "spline"]},
+        "pressure_boundary": {"enum": ["gt2gr", "spintp"]},
+        "pressure_bcrit": {"type": "number"},
+        "pressure_coordinate_name": {
+          "type": "string", "minLength": 1, "maxLength": 16,
+          "pattern": "^[ -~]*[!-~][ -~]*$"
+        },
+        "sources": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {"$ref": "#/$defs/historyVar"},
+          "additionalProperties": {"$ref": "#/$defs/path"}
+        },
+        "select": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/historyVar"}
+        }
+      }
+    },
+    "postprocess": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "opl": {"type": "boolean"},
+        "fact": {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/historyVar"},
+          "additionalProperties": {"type": "number"}
+        },
+        "filename": {"$ref": "#/$defs/path"},
+        "netcdf": {"type": "boolean"},
+        "nc_name": {"$ref": "#/$defs/path"},
+        "pressure_levels_hpa": {
+          "oneOf": [
+            {"type": "array", "minItems": 1, "maxItems": 100, "items": {"type": "number"}},
+            {"type": "null"}
+          ]
+        },
+        "pressure_interpolation": {"enum": ["linear", "spline"]},
+        "pressure_boundary": {"enum": ["gt2gr", "spintp"]},
+        "pressure_bcrit": {"type": "number"},
+        "pressure_coordinate_name": {
+          "type": "string", "minLength": 1, "maxLength": 16,
+          "pattern": "^[ -~]*[!-~][ -~]*$"
+        },
+        "sources": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {"$ref": "#/$defs/historyVar"},
+          "additionalProperties": {"$ref": "#/$defs/path"}
+        },
+        "select": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/historyVar"}
+        },
+        "groups": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/postGroup"}
+        }
+      }
+    },
+    "redistribute": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cdr": {"$ref": "#/$defs/path"},
+        "cfo": {"$ref": "#/$defs/path"},
+        "owall": {"type": "boolean"},
+        "oclassic": {"type": "boolean"},
+        "nmax": {"type": "integer", "minimum": 1, "maximum": 42},
+        "ntr": {"type": "integer", "minimum": 1, "maximum": 42},
+        "lmax": {"type": "integer", "minimum": 1, "maximum": 42},
+        "mmax": {"type": "integer", "minimum": 1, "maximum": 42},
+        "kmax": {"type": "integer", "minimum": 1, "maximum": 20}
+      }
+    }
+  }
+}

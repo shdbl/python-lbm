@@ -1,0 +1,25 @@
+# Historical CLASSIC forcing has no sidecar; declare units explicitly.
+forcing:
+  out: ../scratch/modernization-example/forcing.grd
+  conversion:
+    mode: sigma
+    source: ../../input/f.t42.grd
+    options:
+      sigma_convention: model_formula
+      units:
+        v: s-2
+        d: s-2
+        t: K s-1
+        p: s-1
+integrate:
+  out: ../scratch/modernization-example/integration
+  basic_state: ../../input/ncepwin.t42l20
+  days: 1
+  fast: true
+  time_step:
+    delt: 10
+    tunit: MIN
+    intcal: 0
+postprocess:
+  opl: true
+  netcdf: true

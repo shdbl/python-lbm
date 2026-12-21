@@ -1,0 +1,10 @@
+schema_version: 1
+name: short fixed-step batch example
+stage: integrate
+jobs:
+  - name: case
+    config: case.yaml
+  - name: case-b
+    config: case-b.yaml
+report: ../scratch/case-batch.report.json
+max_workers: 2
