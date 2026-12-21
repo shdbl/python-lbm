@@ -11,7 +11,7 @@ from python_lbm.history import History, RMISS
 from python_lbm.io import records
 
 
-POLICY = staticmethod(lambda: CalendarPolicy(auto=True, gregorian=True, ideal=False))
+POLICY = lambda: CalendarPolicy(auto=True, gregorian=True, ideal=False)
 
 
 def _headers(path):

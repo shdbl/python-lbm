@@ -1,6 +1,7 @@
 """Tests for bundled sample data discovery, verification, CLI, and NCEP defaults."""
 from __future__ import annotations
 
+import importlib
 import json
 import os
 from pathlib import Path
@@ -69,8 +70,13 @@ class BundledDataTests(unittest.TestCase):
                     mock.patch("python_lbm.data.importlib.import_module", return_value=fake_pkg):
                 self.assertEqual(data_dir(), root / "pkg_data")
 
+            def missing_companion(name, *args, **kwargs):
+                if name == "python_lbm_data":
+                    raise ImportError(name)
+                return importlib.import_module(name, *args, **kwargs)
+
             with mock.patch.dict(os.environ, {"PYTHON_LBM_DATA_DIR": ""}), \
-                    mock.patch("python_lbm.data.importlib.import_module", side_effect=ImportError), \
+                    mock.patch("python_lbm.data.importlib.import_module", side_effect=missing_companion), \
                     mock.patch("python_lbm.data.Path.cwd", return_value=cwd_root):
                 self.assertEqual(data_dir(), cwd_data.resolve())
 
