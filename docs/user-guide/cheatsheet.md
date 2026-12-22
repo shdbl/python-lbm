@@ -5,7 +5,7 @@
 ## 四步最简模板
 
 ```python
-from python_lbm import LBM
+from python_lbm import Dissipation, LBM, Result, TimeStep
 
 model = LBM(workdir="runs/my-case")                              # 每次新试验换新目录
 model.basic_state(source="NCEP", months=(12, 1, 2))              # ① 背景态（自带数据）

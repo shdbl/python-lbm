@@ -3,12 +3,36 @@ from __future__ import annotations
 
 import copy
 import json
+from dataclasses import fields
 from pathlib import Path
 import shutil
 
 from .experiment import load_experiment, run_experiment
 from .manifest import atomic_json
 from .planning import existing_stage_input, normalize_config
+
+
+def _same_config_value(left, right):
+    """比较配置值，同时避免把 bool 与数字误判为同一个值。"""
+    if isinstance(left, bool) or isinstance(right, bool):
+        return type(left) is type(right) and left == right
+    if isinstance(left, (list, tuple)) and isinstance(right, (list, tuple)):
+        return len(left) == len(right) and all(
+            _same_config_value(a, b) for a, b in zip(left, right))
+    try:
+        return bool(left == right)
+    except (TypeError, ValueError):
+        return False
+
+
+def _strip_default_settings(values, cls):
+    """去掉与 dataclass 默认值相同的字段，避免两种写法生成不同配置。"""
+    defaults = cls()
+    known = {field.name for field in fields(cls)}
+    return {
+        key: value for key, value in values.items()
+        if key not in known or not _same_config_value(value, getattr(defaults, key))
+    }
 
 
 class Result:
@@ -28,9 +52,18 @@ class Result:
         self.manifest = copy.deepcopy(manifest)
 
     def __repr__(self):
-        status = self.manifest.get("status", "unknown")
-        outputs = self.manifest.get("outputs", [])
-        nc_files = [Path(r["path"]).name for r in outputs if r.get("kind") == "netcdf"]
+        manifest = self.manifest if isinstance(self.manifest, dict) else {}
+        status = manifest.get("status", "unknown")
+        outputs = manifest.get("outputs")
+        if not isinstance(outputs, list):
+            outputs = []
+        nc_files = []
+        for record in outputs:
+            if not isinstance(record, dict) or record.get("kind") != "netcdf":
+                continue
+            path = record.get("path")
+            if isinstance(path, (str, Path)) and str(path):
+                nc_files.append(Path(path).name)
         nc_desc = ", ".join(nc_files) if nc_files else "none"
         return f"Result(status={status!r}, netcdf={nc_desc!r}, outputs={len(outputs)})"
 
@@ -300,9 +333,13 @@ class LBM:
         }
 
     def __repr__(self):
-        cfg = self._config
+        cfg = self._config if isinstance(self._config, dict) else {}
         integ = cfg.get("integrate", {})
         post = cfg.get("postprocess", {})
+        if not isinstance(integ, dict):
+            integ = {}
+        if not isinstance(post, dict):
+            post = {}
 
         def _name(val):
             if isinstance(val, dict):
@@ -367,7 +404,9 @@ class LBM:
             forcing_desc = "(not set)"
 
         # ③ integrate
-        ts = integ.get("time_step") or {}
+        ts = integ.get("time_step")
+        if not isinstance(ts, dict):
+            ts = {}
         if integ.get("end_date") is not None and "days" not in integ:
             span = f"end_date={integ['end_date']}"
         elif integ.get("duration") is not None and "days" not in integ:
@@ -388,12 +427,33 @@ class LBM:
             integ_parts.append(f"initial={_name(integ['initial'])!r}")
         if integ.get("force_end_day") is not None:
             integ_parts.append(f"force_end_day={integ['force_end_day']}")
+        dissipation = integ.get("dissipation")
+        if isinstance(dissipation, dict):
+            from .config import Dissipation
+            defaults = Dissipation()
+            changed = []
+            for field in fields(Dissipation):
+                if field.name not in dissipation:
+                    continue
+                value = dissipation[field.name]
+                if _same_config_value(value, getattr(defaults, field.name)):
+                    continue
+                if isinstance(value, (list, tuple)):
+                    changed.append(field.name)
+                else:
+                    changed.append(f"{field.name}={value!r}")
+            if changed:
+                integ_parts.append("dissipation=(" + ", ".join(changed) + ")")
         integ_desc = ", ".join(integ_parts)
 
         # ④ output
         groups = post.get("groups")
-        if groups:
-            modes = ["pressure" if g.get("opl", True) else "sigma" for g in groups]
+        if isinstance(groups, list) and groups:
+            modes = [
+                ("pressure" if g.get("opl", True) else "sigma") if isinstance(g, dict)
+                else "invalid"
+                for g in groups
+            ]
             out_desc = f"groups={len(groups)} ({', '.join(modes)})"
         else:
             opl = post.get("opl", True)
@@ -852,8 +912,10 @@ class LBM:
             ``integrate`` 配置字段，常用包括：
 
             - ``days`` (int, default ``30``): 积分完整天数。
-            - ``time_step`` (dict): 如 ``{"delt": 20, "tunit": "MIN", "intcal": 0}`` 。
-            - ``dissipation`` (dict): 阻尼 (``ddragv``, ``ddragd``, ``ddragt``) 与扩散参数。
+            - ``time_step`` (dict or TimeStep): 如 ``TimeStep(delt=20, intcal=0)``，
+              也兼容 ``{"delt": 20, "tunit": "MIN", "intcal": 0}`` 字典。
+            - ``dissipation`` (dict or Dissipation): 阻尼 (``ddragv``, ``ddragd``,
+              ``ddragt``) 与扩散参数；也接受 ``Dissipation`` 对象。
             - ``initial`` (str or None): 初始扰动 GRD 文件路径，默认 ``None`` (零扰动)。
             - ``scale`` (float, default ``1.0``): 强迫整体倍率。
             - ``backend`` ({"auto", "python", "cpp"}, default ``"auto"``): 计算后端。
@@ -868,10 +930,15 @@ class LBM:
         """
         from .config import Dissipation, TimeStep
         settings = dict(integration_settings)
-        if isinstance(settings.get("time_step"), TimeStep):
-            settings["time_step"] = settings["time_step"].to_dict()
-        if isinstance(settings.get("dissipation"), Dissipation):
-            settings["dissipation"] = settings["dissipation"].to_dict()
+        for name, cls in (("time_step", TimeStep), ("dissipation", Dissipation)):
+            if name not in settings:
+                continue
+            value = settings[name]
+            if isinstance(value, cls):
+                value = value.to_dict()
+            if isinstance(value, dict):
+                value = _strip_default_settings(value, cls)
+            settings[name] = value
         normalized = normalize_config({"integrate": settings}, Path.cwd())
         self._config["integrate"].update(normalized["integrate"])
         return self
