@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 330" role="img" aria-label="σ 层与气压层及地形缺测示意图">
+  <style>
+    .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .hdr { font: 700 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .sub { font: 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .lbl { font: 600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #00675f; }
+    .lbl-p { font: 600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #0369a1; }
+    .sigma-line { stroke: #00675f; stroke-width: 1.8; fill: none; }
+    .pres-line { stroke: #0284c7; stroke-width: 1.8; fill: none; stroke-dasharray: 6,3; }
+    .mtn { fill: #94a3b8; opacity: 0.45; stroke: #475569; stroke-width: 1.8; }
+    .miss-txt { font: 700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #b91c1c; }
+    .miss-sub { font: 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #991b1b; }
+    .arrow { stroke: #00675f; stroke-width: 2.2; fill: none; }
+    .badge { fill: #00675f; }
+    .badge-txt { font: 700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #ffffff; }
+    @media (prefers-color-scheme: dark) {
+      .panel { fill: #1e293b; stroke: #475569; }
+      .hdr { fill: #f1f5f9; }
+      .sub { fill: #cbd5e1; }
+      .lbl { fill: #5eead4; }
+      .lbl-p { fill: #7dd3fc; }
+      .sigma-line { stroke: #2dd4bf; }
+      .pres-line { stroke: #38bdf8; }
+      .mtn { fill: #475569; stroke: #94a3b8; }
+      .miss-txt { fill: #fca5a5; }
+      .miss-sub { fill: #fecaca; }
+    }
+  </style>
+
+  <!-- Left Panel: Sigma levels -->
+  <rect class="panel" x="18" y="18" width="390" height="292" rx="10"/>
+  <text class="hdr" x="213" y="48" text-anchor="middle">模式原生 σ 层（积分核计算层）</text>
+  <text class="sub" x="213" y="68" text-anchor="middle">σ = p / ps，随地形起伏贴地分布 · 共 20 层</text>
+
+  <!-- Mountain silhouette left -->
+  <path class="mtn" d="M 48 258 L 118 258 C 158 258, 178 190, 213 184 C 248 190, 268 258, 308 258 L 378 258 L 378 274 L 48 274 Z"/>
+
+  <!-- Terrain-following sigma curves -->
+  <path class="sigma-line" d="M 48 100 H 378"/>
+  <path class="sigma-line" d="M 48 130 C 148 130, 178 118, 213 116 C 248 118, 278 130, 378 130"/>
+  <path class="sigma-line" d="M 48 162 C 148 162, 178 138, 213 135 C 248 138, 278 162, 378 162"/>
+  <path class="sigma-line" d="M 48 196 C 148 196, 178 158, 213 153 C 248 158, 278 196, 378 196"/>
+  <path class="sigma-line" d="M 48 232 C 152 232, 178 176, 213 170 C 248 176, 274 232, 378 232"/>
+
+  <text class="lbl" x="54" y="94">σ ≈ 0.01（模式顶）</text>
+  <text class="lbl" x="54" y="226">σ ≈ 0.99（贴近地面）</text>
+  <text class="sub" x="213" y="294" text-anchor="middle">✓ 每个格点都有值，不会出现地下缺测</text>
+
+  <!-- Center Arrow -->
+  <path class="arrow" d="M 418 162 H 494"/>
+  <polygon points="502,162 490,155 490,169" fill="#00675f"/>
+  <rect class="badge" x="424" y="132" width="72" height="22" rx="11"/>
+  <text class="badge-txt" x="460" y="147" text-anchor="middle">后处理插值</text>
+  <text class="sub" x="460" y="185" text-anchor="middle">opl=True</text>
+
+  <!-- Right Panel: Pressure levels -->
+  <rect class="panel" x="512" y="18" width="390" height="292" rx="10"/>
+  <text class="hdr" x="707" y="48" text-anchor="middle">等压面气压层（常规分析输出）</text>
+  <text class="sub" x="707" y="68" text-anchor="middle">水平平直等压面 · 1000–5 hPa（可自定义）</text>
+
+  <!-- Mountain silhouette right -->
+  <path class="mtn" d="M 542 258 L 612 258 C 652 258, 672 190, 707 184 C 742 190, 762 258, 802 258 L 872 258 L 872 274 L 542 274 Z"/>
+
+  <!-- Flat pressure lines -->
+  <path class="pres-line" d="M 542 100 H 872"/>
+  <path class="pres-line" d="M 542 135 H 872"/>
+  <path class="pres-line" d="M 542 170 H 872"/>
+  <path class="pres-line" d="M 542 205 H 872"/>
+  <path class="pres-line" d="M 542 240 H 872"/>
+
+  <text class="lbl-p" x="548" y="94">200 hPa</text>
+  <text class="lbl-p" x="548" y="129">300 hPa</text>
+  <text class="lbl-p" x="548" y="164">500 hPa</text>
+  <text class="lbl-p" x="548" y="199">700 hPa</text>
+  <text class="lbl-p" x="548" y="234">850 hPa</text>
+
+  <!-- Missing region inside mountain -->
+  <rect x="628" y="218" width="158" height="44" rx="7" fill="#ffffff" fill-opacity="0.9" stroke="#dc2626" stroke-width="1"/>
+  <text class="miss-txt" x="707" y="236" text-anchor="middle">地下缺测区</text>
+  <text class="miss-sub" x="707" y="253" text-anchor="middle">GRD: -999 · xarray: NaN</text>
+  <text class="sub" x="707" y="294" text-anchor="middle">青藏高原等高地形下的 850 / 700 hPa 无空气</text>
+</svg>

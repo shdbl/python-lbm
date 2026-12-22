@@ -331,11 +331,23 @@ def _check_stage_capabilities(stage, normalized):
 
 def run_stage(stage, config, base, *, config_path=None, command=None,
               declared_config=None, config_format=None, resume=False):
-    """Validate, execute one stage, and return its manifest mapping.
+    """校验并执行单个工作流阶段，返回该阶段的 manifest 字典。
 
-    A new output path is required unless ``resume=True``.  The running manifest
-    exists before any artifact is opened; failures replace it with
-    status=failed and record whatever partial artifacts were produced.
+    Parameters
+    ----------
+    stage : {"basic", "forcing", "integrate", "postprocess", "redistribute", "run"}
+        要执行的阶段名称。
+    config : dict
+        原始试验配置字典。
+    base : str or pathlib.Path
+        解析相对路径时的基准目录。
+    resume : bool, default=False
+        设为 ``True`` 时尝试从已有检查点继续。
+
+    Returns
+    -------
+    dict
+        记录状态、输入输出哈希和产物的 manifest 字典。
     """
     validate_config(config, stage)
     base = Path(base)

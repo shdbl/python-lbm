@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 350" role="img" aria-label="断点续跑还是换目录重跑决策树">
+  <style>
+    .q-root { fill: #00675f; }
+    .q-node { fill: #0f766e; }
+    .q-txt { font: 700 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #ffffff; }
+    .edge { stroke: #64748b; stroke-width: 1.8; fill: none; }
+    .arrow { fill: #64748b; }
+    .pill { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1; }
+    .pill-txt { font: 600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #334155; }
+    .ok { fill: #ecfdf5; stroke: #00675f; stroke-width: 2; }
+    .newdir { fill: #fef3c7; stroke: #d97706; stroke-width: 1.8; }
+    .ctitle { font: 700 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .cinfo { font: 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .ccode { font: 600 10.8px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #00675f; }
+    .ccode-w { font: 600 10.8px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #b45309; }
+    @media (prefers-color-scheme: dark) {
+      .pill { fill: #334155; stroke: #475569; }
+      .pill-txt { fill: #e2e8f0; }
+      .ok { fill: #0f2f2b; stroke: #2dd4bf; }
+      .newdir { fill: #3b2a10; stroke: #f59e0b; }
+      .ctitle { fill: #f1f5f9; }
+      .cinfo { fill: #cbd5e1; }
+      .ccode { fill: #5eead4; }
+      .ccode-w { fill: #fcd34d; }
+      .edge { stroke: #94a3b8; }
+      .arrow { fill: #94a3b8; }
+    }
+  </style>
+
+  <!-- Connectors -->
+  <path class="edge" d="M 300 41 H 150 V 214"/>
+  <path class="edge" d="M 460 62 V 96"/>
+  <path class="edge" d="M 620 117 H 768 V 214"/>
+  <path class="edge" d="M 460 138 V 214"/>
+
+  <polygon class="arrow" points="150,221 145,211 155,211"/>
+  <polygon class="arrow" points="460,221 455,211 465,211"/>
+  <polygon class="arrow" points="768,221 763,211 773,211"/>
+
+  <!-- Q1 -->
+  <rect class="q-root" x="300" y="20" width="320" height="42" rx="8"/>
+  <text class="q-txt" x="460" y="46" text-anchor="middle">1. 改了参数、输入文件或积分天数吗？</text>
+
+  <!-- Q2 -->
+  <rect class="q-node" x="300" y="96" width="320" height="42" rx="8"/>
+  <text class="q-txt" x="460" y="122" text-anchor="middle">2. 原目录里有 resume_state.npz 吗？</text>
+
+  <!-- Labels -->
+  <rect class="pill" x="190" y="30" width="44" height="22" rx="11"/>
+  <text class="pill-txt" x="212" y="45" text-anchor="middle">改了</text>
+
+  <rect class="pill" x="438" y="68" width="44" height="20" rx="10"/>
+  <text class="pill-txt" x="460" y="82" text-anchor="middle">没改</text>
+
+  <rect class="pill" x="676" y="106" width="44" height="22" rx="11"/>
+  <text class="pill-txt" x="698" y="121" text-anchor="middle">没有</text>
+
+  <rect class="pill" x="440" y="160" width="40" height="21" rx="10"/>
+  <text class="pill-txt" x="460" y="174" text-anchor="middle">有</text>
+
+  <!-- 3 aligned outcome cards -->
+  <rect class="newdir" x="22" y="222" width="256" height="110" rx="9"/>
+  <text class="ctitle" x="150" y="250" text-anchor="middle">换新 workdir 重跑</text>
+  <text class="cinfo" x="150" y="272" text-anchor="middle">不能在原地改参数或延长 days</text>
+  <text class="ccode-w" x="150" y="300" text-anchor="middle">LBM(workdir="runs/new-case")</text>
+
+  <rect class="ok" x="332" y="222" width="256" height="110" rx="9"/>
+  <text class="ctitle" x="460" y="250" text-anchor="middle">原地断点续跑</text>
+  <text class="cinfo" x="460" y="272" text-anchor="middle">保持原工作目录、输入与参数不变</text>
+  <text class="ccode" x="460" y="300" text-anchor="middle">result = model.run(resume=True)</text>
+
+  <rect class="newdir" x="640" y="222" width="256" height="110" rx="9"/>
+  <text class="ctitle" x="768" y="250" text-anchor="middle">保留旧目录，换新目录重跑</text>
+  <text class="cinfo" x="768" y="272" text-anchor="middle">首日完成前中断或开了 history_files</text>
+  <text class="ccode-w" x="768" y="300" text-anchor="middle">LBM(workdir="runs/retry-1")</text>
+</svg>

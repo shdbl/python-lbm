@@ -73,7 +73,20 @@ def _unknown_keys(value, allowed, path):
 
 
 def load_batch(source, *, base_dir=None):
-    """Read and validate a batch specification (JSON/YAML path or mapping)."""
+    """读取并校验批次清单（JSON/YAML 文件路径或字典）。
+
+    Parameters
+    ----------
+    source : str, pathlib.Path, or mapping
+        批次清单路径或字典对象。
+    base_dir : str or pathlib.Path, optional
+        解析相对路径时的基准目录。
+
+    Returns
+    -------
+    dict
+        已校验且规范化的批次配置字典。
+    """
     if isinstance(source, (str, os.PathLike)):
         path = Path(source)
         raw = read_config(path)

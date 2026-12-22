@@ -17,6 +17,8 @@ model.basic_state(source="NCEP", months=(12, 1, 2))
 
 ## 常见来源怎么选
 
+![背景态入口选择决策树：自带 NCEP、已有 Gtool 文件、自备 ERA40 与 ERA5](../_static/background-decision.svg)
+
 | 你手头的资料 | 写法 |
 |---|---|
 | 没有外部资料（推荐默认） | `model.basic_state(source="NCEP", months=(12, 1, 2))` |
@@ -131,6 +133,8 @@ plt.xlabel("纬度")
 plt.ylabel("纬向平均 u (m/s)")
 plt.show()
 ```
+
+![NCEP 冬季基本态 σ = 0.23 层纬向平均纬向风随纬度分布](../_static/example-basic-zonal-u.png)
 
 ### 08 修改背景场并保存（完整独立示例）
 

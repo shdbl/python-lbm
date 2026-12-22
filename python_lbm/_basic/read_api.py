@@ -113,7 +113,26 @@ def _read_options(options):
 
 def inspect_basic(source, *, source_format=None, units=None, unit_policy="strict",
                   allow_extra_fields=False, **options):
-    """Return a JSON-compatible report, allowing undeclared units for geometry inspection."""
+    """检查基本态文件的字段、坐标和单位并返回诊断报告（不写文件）。
+
+    Parameters
+    ----------
+    source : str, pathlib.Path, BasicState, or mapping
+        待检查的基本态来源（Gtool3 或 NetCDF）。
+    source_format : {"gtool", "netcdf"}, optional
+        显式指定输入格式；省略时自动推断。
+    units : dict, optional
+        显式补充变量单位。
+    unit_policy : {"strict", "convert"}, default="strict"
+        单位校验策略。
+    allow_extra_fields : bool, default=False
+        是否允许包含标准字段之外的额外变量。
+
+    Returns
+    -------
+    dict
+        可 JSON 序列化的诊断报告（包含 ``valid``, ``units``, ``coordinates`` 等）。
+    """
     opts = dict(options)
     if source_format is not None:
         opts["source_format"] = source_format
@@ -133,7 +152,22 @@ def inspect_basic(source, *, source_format=None, units=None, unit_policy="strict
 
 
 def validate_basic(source, *, strict_units=True, raise_errors=True, **options):
-    """Validate a basic state without writing; return a structured report."""
+    """校验基本态文件合法性并返回结构化报告（不写文件）。
+
+    Parameters
+    ----------
+    source : str, pathlib.Path, BasicState, or mapping
+        待校验的基本态来源。
+    strict_units : bool, default=True
+        是否严格要求声明并匹配规范单位。
+    raise_errors : bool, default=True
+        ``True`` 时直接抛出 :class:`BasicStateError` ; ``False`` 时在返回字典中记录错误。
+
+    Returns
+    -------
+    dict
+        校验报告字典。
+    """
     opts = dict(options)
     _check_options(opts, _READ_OPTIONS, "basic-state")
     policy = _read_options(opts)
@@ -149,7 +183,20 @@ def validate_basic(source, *, strict_units=True, raise_errors=True, **options):
 
 
 def read_basic(source, *, source_format=None, **options):
-    """Read and strictly validate a basic state, returning a BasicState."""
+    """读取并严格校验基本态文件，返回 :class:`BasicState` 对象。
+
+    Parameters
+    ----------
+    source : str or pathlib.Path
+        基本态 Gtool3 或 NetCDF 文件路径。
+    source_format : {"gtool", "netcdf"}, optional
+        显式指定输入格式。
+
+    Returns
+    -------
+    BasicState
+        包含 ``fields`` (u/v/t/q/ps)、``coordinates`` 与 ``units`` 的对象。
+    """
     opts = dict(options)
     if source_format is not None:
         opts["source_format"] = source_format

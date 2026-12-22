@@ -2,6 +2,8 @@
 
 对应原版 LBM 的 **`mkfrcng`** 步骤。先按你手头的数据类型选一个入口，大多数试验只需要**一行调用**：
 
+![强迫入口选择流程图：理想热源、二维加热场、气压层三维加热、σ 层多变量强迫与已有 GRD](../_static/forcing-decision.svg)
+
 | 强迫类型 | 推荐入口 | 说明 |
 |---|---|---|
 | **理想局地加热 / 冷却**（最常用） | `model.heating(lon=..., lat=..., radius=..., amplitude=...)` | 本页介绍 |
@@ -24,6 +26,8 @@ model.heating(lon=150, lat=0, radius=(30, 15), amplitude=2)
 - 如果只生成强迫文件而不立即积分，再调用 `model.prepare_forcing()`；否则直接接 `model.basic_state(...)` 和 `model.run()` 即可。
 
 ## 可选参数（`model.heating(...)`）
+
+![理想热源水平与垂直参数图解：lon、lat、radius、amplitude、sigma_peak 与 vdil](../_static/heating-anatomy.svg)
 
 | 参数 | 默认值 | 说明 |
 |---|---|---|

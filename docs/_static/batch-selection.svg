@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 230" role="img" aria-label="单试验、多组对比与批处理选型图">
+  <style>
+    .card { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.5; }
+    .card-hi { fill: #ecfdf5; stroke: #00675f; stroke-width: 2; }
+    .num { fill: #00675f; }
+    .num-txt { font: 700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #ffffff; }
+    .title { font: 700 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .sub { font: 600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #0369a1; }
+    .info { font: 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .code { font: 600 10.6px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #00675f; }
+    .sep { stroke: #e2e8f0; stroke-width: 1; }
+    .arrow { stroke: #00675f; stroke-width: 2; fill: none; }
+    @media (prefers-color-scheme: dark) {
+      .card { fill: #1e293b; stroke: #475569; }
+      .card-hi { fill: #0f2f2b; stroke: #2dd4bf; }
+      .title { fill: #f1f5f9; }
+      .sub { fill: #7dd3fc; }
+      .info { fill: #cbd5e1; }
+      .code { fill: #5eead4; }
+      .sep { stroke: #334155; }
+    }
+  </style>
+
+  <!-- Card 1 -->
+  <rect class="card-hi" x="18" y="26" width="262" height="184" rx="10"/>
+  <rect class="num" x="34" y="14" width="66" height="22" rx="11"/>
+  <text class="num-txt" x="67" y="29" text-anchor="middle">1 个试验</text>
+  <text class="title" x="149" y="64" text-anchor="middle">直接写 Python 脚本</text>
+  <text class="sub" x="149" y="84" text-anchor="middle">最简单 · 适合日常探索</text>
+  <line class="sep" x1="38" y1="98" x2="260" y2="98"/>
+  <text class="info" x="149" y="120" text-anchor="middle">无需 YAML 或清单文件</text>
+  <text class="info" x="149" y="138" text-anchor="middle">自动启用 C++ 多线程加速</text>
+  <text class="code" x="149" y="172" text-anchor="middle">model = LBM(workdir=...)</text>
+  <text class="code" x="149" y="188" text-anchor="middle">result = model.run(days=30)</text>
+
+  <!-- Arrow 1->2 -->
+  <path class="arrow" d="M 284 118 H 320"/>
+  <polygon points="327,118 317,112 317,124" fill="#00675f"/>
+
+  <!-- Card 2 -->
+  <rect class="card" x="329" y="26" width="262" height="184" rx="10"/>
+  <rect class="num" x="345" y="14" width="76" height="22" rx="11"/>
+  <text class="num-txt" x="383" y="29" text-anchor="middle">2–10 组</text>
+  <text class="title" x="460" y="64" text-anchor="middle">Python for 循环</text>
+  <text class="sub" x="460" y="84" text-anchor="middle">清晰直观 · 顺序运行</text>
+  <line class="sep" x1="349" y1="98" x2="571" y2="98"/>
+  <text class="info" x="460" y="120" text-anchor="middle">敏感性对比（改纬度/高度/强度）</text>
+  <text class="info" x="460" y="138" text-anchor="middle">每组自动用不同 workdir</text>
+  <text class="code" x="460" y="172" text-anchor="middle">for lat in (0, 10, 20):</text>
+  <text class="code" x="460" y="188" text-anchor="middle">  LBM(f"runs/lat-{lat}").run()</text>
+
+  <!-- Arrow 2->3 -->
+  <path class="arrow" d="M 595 118 H 631"/>
+  <polygon points="638,118 628,112 628,124" fill="#00675f"/>
+
+  <!-- Card 3 -->
+  <rect class="card" x="640" y="26" width="262" height="184" rx="10"/>
+  <rect class="num" x="656" y="14" width="90" height="22" rx="11"/>
+  <text class="num-txt" x="701" y="29" text-anchor="middle">大量并行</text>
+  <text class="title" x="771" y="64" text-anchor="middle">YAML 清单 + run_batch</text>
+  <text class="sub" x="771" y="84" text-anchor="middle">可复现 · 多进程并发调度</text>
+  <line class="sep" x1="660" y1="98" x2="882" y2="98"/>
+  <text class="info" x="771" y="120" text-anchor="middle">隔离每个作业目录并汇总报告</text>
+  <text class="info" x="771" y="138" text-anchor="middle">控制 max_workers 并发数</text>
+  <text class="code" x="771" y="172" text-anchor="middle">python -m python_lbm.batch</text>
+  <text class="code" x="771" y="188" text-anchor="middle">  experiments/batch.yaml</text>
+</svg>

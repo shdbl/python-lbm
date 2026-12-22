@@ -1,8 +1,8 @@
 # 目录结构与结果文件
 
-默认 `LBM` 运行会同时生成 `result.grd` 和 `prediction.nc`。日常分析与绘图推荐直接打开试验目录里的 `integration/prediction.nc`；如果运行中断，先查看 `manifest.json` 定位失败步骤。需要自行解析二进制文件时再查[文件格式](../reference/formats.md)。
+默认 `LBM` 运行会同时生成 `result.grd` 和 `prediction.nc`。日常分析与绘图推荐直接打开试验目录里的 `integration/prediction.nc`（或直接调用 `result.to_xarray()`）；如果运行中断，先查看 `manifest.json` 定位失败步骤。需要自行解析二进制文件时再查[文件格式](../reference/formats.md)。
 
-少数轻量化脚本（如[第一次运行](first-map.md)和[实战示例集](../examples/index.md)中的部分短例）为了减少依赖或加快演示，会显式关闭 NetCDF 输出，改读 `integration/result.grd`。
+少数教学脚本（如[第一次运行](first-map.md)）为了减少依赖或加快演示，会显式关闭 NetCDF 输出并改读 `integration/result.grd`。
 
 ## 输入与配置
 

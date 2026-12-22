@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 320" role="img" aria-label="理想热源水平与垂直参数图解">
+  <style>
+    .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .hdr { font: 700 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .sub { font: 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .axis { stroke: #475569; stroke-width: 1.4; fill: none; }
+    .dim { stroke: #00675f; stroke-width: 1.6; fill: none; }
+    .guide { stroke: #64748b; stroke-width: 1.1; stroke-dasharray: 4,3; fill: none; }
+    .lbl { font: 700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #00675f; }
+    .lbl-s { font: 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #334155; }
+    .curve { stroke: #dc2626; stroke-width: 2.4; fill: none; }
+    .curve-n { stroke: #f97316; stroke-width: 1.8; stroke-dasharray: 5,3; fill: none; }
+    @media (prefers-color-scheme: dark) {
+      .panel { fill: #1e293b; stroke: #475569; }
+      .hdr { fill: #f1f5f9; }
+      .sub { fill: #cbd5e1; }
+      .axis { stroke: #94a3b8; }
+      .dim { stroke: #2dd4bf; }
+      .lbl { fill: #5eead4; }
+      .lbl-s { fill: #cbd5e1; }
+    }
+  </style>
+
+  <!-- Left Panel: Horizontal ellipse -->
+  <rect class="panel" x="18" y="18" width="424" height="284" rx="10"/>
+  <text class="hdr" x="230" y="46" text-anchor="middle">水平分布（经纬度切面）</text>
+  <text class="sub" x="230" y="65" text-anchor="middle">椭圆高斯分布 · 控制位置、范围和强弱</text>
+
+  <!-- Coordinate frame -->
+  <line class="guide" x1="230" y1="88" x2="230" y2="254"/>
+  <line class="guide" x1="68" y1="170" x2="392" y2="170"/>
+
+  <!-- Concentric ellipses -->
+  <ellipse cx="230" cy="170" rx="116" ry="56" fill="#fecaca" opacity="0.45" stroke="#ef4444" stroke-width="1"/>
+  <ellipse cx="230" cy="170" rx="78" ry="38" fill="#fb923c" opacity="0.5"/>
+  <ellipse cx="230" cy="170" rx="38" ry="19" fill="#dc2626" opacity="0.82"/>
+
+  <!-- Center cross -->
+  <circle cx="230" cy="170" r="3.5" fill="#ffffff"/>
+  <line x1="222" y1="170" x2="238" y2="170" stroke="#0f172a" stroke-width="1.6"/>
+  <line x1="230" y1="162" x2="230" y2="178" stroke="#0f172a" stroke-width="1.6"/>
+
+  <!-- radius xdil arrow -->
+  <line class="dim" x1="230" y1="242" x2="346" y2="242"/>
+  <polygon points="346,242 338,238 338,246" fill="#00675f"/>
+  <polygon points="230,242 238,238 238,246" fill="#00675f"/>
+  <line class="guide" x1="346" y1="170" x2="346" y2="248"/>
+  <text class="lbl" x="288" y="260" text-anchor="middle">radius[0] (xdil°)</text>
+
+  <!-- radius ydil arrow -->
+  <line class="dim" x1="88" y1="114" x2="88" y2="170"/>
+  <polygon points="88,114 84,122 92,122" fill="#00675f"/>
+  <polygon points="88,170 84,162 92,162" fill="#00675f"/>
+  <line class="guide" x1="82" y1="114" x2="230" y2="114"/>
+  <text class="lbl" x="88" y="96" text-anchor="middle">radius[1]</text>
+  <text class="lbl-s" x="88" y="109" text-anchor="middle">(ydil°)</text>
+
+  <!-- Center label -->
+  <text class="lbl" x="230" y="96" text-anchor="middle">(lon, lat)</text>
+  <text class="lbl-s" x="230" y="286" text-anchor="middle">峰值 = amplitude (K/day)，负值为冷源</text>
+
+  <!-- Right Panel: Vertical Gaussian profile -->
+  <rect class="panel" x="478" y="18" width="424" height="284" rx="10"/>
+  <text class="hdr" x="690" y="46" text-anchor="middle">垂直廓线（默认高斯分布）</text>
+  <text class="sub" x="690" y="65" text-anchor="middle">模式顶在上（σ 越小越高）· 近地面在下</text>
+
+  <!-- Axes -->
+  <line class="axis" x1="550" y1="90" x2="550" y2="254"/>
+  <line class="axis" x1="550" y1="254" x2="852" y2="254"/>
+  <text class="lbl-s" x="542" y="96" text-anchor="end">σ = 0</text>
+  <text class="lbl-s" x="542" y="112" text-anchor="end">(顶)</text>
+  <text class="lbl-s" x="542" y="176" text-anchor="end">σ = 0.5</text>
+  <text class="lbl-s" x="542" y="256" text-anchor="end">σ = 1</text>
+  <text class="lbl-s" x="542" y="271" text-anchor="end">(底)</text>
+  <text class="lbl-s" x="701" y="286" text-anchor="middle">加热率 amplitude (K/day)</text>
+
+  <!-- Sigma_peak guide -->
+  <line class="guide" x1="550" y1="172" x2="824" y2="172"/>
+
+  <!-- Wide Gaussian (default vdil=17) -->
+  <path class="curve" d="M 550 250 C 570 246, 610 226, 700 202 C 778 182, 816 178, 816 172 C 816 166, 778 162, 700 142 C 610 118, 570 98, 550 94"/>
+  <!-- Narrower Gaussian (larger vdil=30) -->
+  <path class="curve-n" d="M 550 224 C 570 218, 635 198, 725 186 C 785 178, 816 176, 816 172 C 816 168, 785 166, 725 158 C 635 146, 570 126, 550 120"/>
+
+  <!-- Annotations -->
+  <circle cx="816" cy="172" r="4" fill="#dc2626"/>
+  <text class="lbl" x="816" y="156" text-anchor="middle">amplitude</text>
+  <text class="lbl" x="628" y="166" text-anchor="middle">sigma_peak</text>
+
+  <text class="lbl-s" x="718" y="228" fill="#dc2626" style="fill:#dc2626;">默认 vdil=17（较厚）</text>
+  <text class="lbl-s" x="720" y="114" fill="#ea580c" style="fill:#ea580c;">增大 vdil（更窄）</text>
+</svg>

@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" role="img" aria-label="强迫入口选择决策树">
+  <style>
+    .q-root { fill: #00675f; }
+    .q-node { fill: #0f766e; }
+    .q-txt { font: 700 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #ffffff; }
+    .edge { stroke: #64748b; stroke-width: 1.8; fill: none; }
+    .pill { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1; }
+    .pill-txt { font: 600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #334155; }
+    .card { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.5; }
+    .card-hi { fill: #ecfdf5; stroke: #00675f; stroke-width: 2; }
+    .card-title { font: 700 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .card-sub { font: 600 10.8px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #0369a1; }
+    .card-info { font: 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .card-code { font: 600 10.2px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #00675f; }
+    .sep { stroke: #e2e8f0; stroke-width: 1; }
+    .arrow { fill: #64748b; }
+    @media (prefers-color-scheme: dark) {
+      .pill { fill: #334155; stroke: #475569; }
+      .pill-txt { fill: #e2e8f0; }
+      .card { fill: #1e293b; stroke: #475569; }
+      .card-hi { fill: #0f2f2b; stroke: #2dd4bf; }
+      .card-title { fill: #f1f5f9; }
+      .card-sub { fill: #7dd3fc; }
+      .card-info { fill: #cbd5e1; }
+      .card-code { fill: #5eead4; }
+      .sep { stroke: #334155; }
+      .edge { stroke: #94a3b8; }
+      .arrow { fill: #94a3b8; }
+    }
+  </style>
+
+  <!-- ============== ORTHOGONAL CONNECTORS (drawn behind nodes) ============== -->
+  <!-- Q1 (cx=500, y=18..60) -> Card 1 (cx=106) and Q2 (cx=595, y=94) -->
+  <path class="edge" d="M 355 39 H 106 V 326"/>
+  <path class="edge" d="M 595 60 V 94"/>
+
+  <!-- Q2 (cx=595, y=94..136) -> Card 5 (cx=894) and Q3 (cx=498, y=170) -->
+  <path class="edge" d="M 730 115 H 894 V 326"/>
+  <path class="edge" d="M 498 136 V 170"/>
+
+  <!-- Q3 (cx=498, y=170..212) -> Card 2 (cx=303) and Q4 (cx=596, y=246) -->
+  <path class="edge" d="M 362 191 H 303 V 326"/>
+  <path class="edge" d="M 596 212 V 246"/>
+
+  <!-- Q4 (cx=596, y=246..288) -> Card 3 (cx=500) and Card 4 (cx=697) -->
+  <path class="edge" d="M 500 288 V 326"/>
+  <path class="edge" d="M 697 288 V 326"/>
+
+  <!-- Arrowheads onto all 5 aligned cards (top y=332) -->
+  <polygon class="arrow" points="106,333 101,323 111,323"/>
+  <polygon class="arrow" points="303,333 298,323 308,323"/>
+  <polygon class="arrow" points="500,333 495,323 505,323"/>
+  <polygon class="arrow" points="697,333 692,323 702,323"/>
+  <polygon class="arrow" points="894,333 889,323 899,323"/>
+
+  <!-- ============== QUESTION NODES ============== -->
+  <rect class="q-root" x="355" y="18" width="290" height="42" rx="8"/>
+  <text class="q-txt" x="500" y="44" text-anchor="middle">1. 手头有自己的强迫数据吗？</text>
+
+  <rect class="q-node" x="460" y="94" width="270" height="42" rx="8"/>
+  <text class="q-txt" x="595" y="120" text-anchor="middle">2. 是原版 .grd 强迫文件？</text>
+
+  <rect class="q-node" x="362" y="170" width="272" height="42" rx="8"/>
+  <text class="q-txt" x="498" y="196" text-anchor="middle">3. 有高度层吗？(二维 vs 三维)</text>
+
+  <rect class="q-node" x="460" y="246" width="272" height="42" rx="8"/>
+  <text class="q-txt" x="596" y="272" text-anchor="middle">4. 三维垂直坐标是什么？</text>
+
+  <!-- ============== EDGE LABELS ============== -->
+  <rect class="pill" x="195" y="28" width="60" height="22" rx="11"/>
+  <text class="pill-txt" x="225" y="43" text-anchor="middle">没有</text>
+
+  <rect class="pill" x="577" y="66" width="36" height="20" rx="10"/>
+  <text class="pill-txt" x="595" y="80" text-anchor="middle">有</text>
+
+  <rect class="pill" x="795" y="104" width="36" height="22" rx="11"/>
+  <text class="pill-txt" x="813" y="119" text-anchor="middle">是</text>
+
+  <rect class="pill" x="480" y="142" width="36" height="20" rx="10"/>
+  <text class="pill-txt" x="498" y="156" text-anchor="middle">否</text>
+
+  <rect class="pill" x="257" y="240" width="92" height="22" rx="11"/>
+  <text class="pill-txt" x="303" y="255" text-anchor="middle">无 · 二维</text>
+
+  <rect class="pill" x="550" y="218" width="92" height="20" rx="10"/>
+  <text class="pill-txt" x="596" y="232" text-anchor="middle">有 · 三维</text>
+
+  <rect class="pill" x="454" y="295" width="92" height="21" rx="10"/>
+  <text class="pill-txt" x="500" y="309" text-anchor="middle">气压层 hPa</text>
+
+  <rect class="pill" x="651" y="295" width="92" height="21" rx="10"/>
+  <text class="pill-txt" x="697" y="309" text-anchor="middle">σ 层 (20层)</text>
+
+  <!-- ============== 5 ALIGNED OUTCOME CARDS (y=334..482, w=182, gap=15) ============== -->
+  <!-- Card 1: Ideal -->
+  <rect class="card-hi" x="15" y="334" width="182" height="148" rx="9"/>
+  <text class="card-title" x="106" y="362" text-anchor="middle">理想局地热源</text>
+  <text class="card-sub" x="106" y="382" text-anchor="middle">自动加高斯垂直廓线</text>
+  <line class="sep" x1="30" y1="395" x2="182" y2="395"/>
+  <text class="card-info" x="106" y="415" text-anchor="middle">无文件 · 单位 K/day</text>
+  <text class="card-info" x="106" y="432" text-anchor="middle">负值表示冷却</text>
+  <text class="card-code" x="106" y="458" text-anchor="middle">model.heating(lon=,</text>
+  <text class="card-code" x="106" y="472" text-anchor="middle">lat=, radius=, amplitude=)</text>
+
+  <!-- Card 2: 2D -->
+  <rect class="card" x="212" y="334" width="182" height="148" rx="9"/>
+  <text class="card-title" x="303" y="362" text-anchor="middle">二维水平加热</text>
+  <text class="card-sub" x="303" y="382" text-anchor="middle">自动乘垂直廓线</text>
+  <line class="sep" x1="227" y1="395" x2="379" y2="395"/>
+  <text class="card-info" x="303" y="415" text-anchor="middle">形状 (lat, lon)</text>
+  <text class="card-info" x="303" y="432" text-anchor="middle">单位 K/day</text>
+  <text class="card-code" x="303" y="458" text-anchor="middle">model.real_heating(</text>
+  <text class="card-code" x="303" y="472" text-anchor="middle">"q.nc", variable="Q")</text>
+
+  <!-- Card 3: 3D Pressure -->
+  <rect class="card" x="409" y="334" width="182" height="148" rx="9"/>
+  <text class="card-title" x="500" y="362" text-anchor="middle">三维气压层加热</text>
+  <text class="card-sub" x="500" y="382" text-anchor="middle">不再乘廓线 · 自动插值</text>
+  <line class="sep" x1="424" y1="395" x2="576" y2="395"/>
+  <text class="card-info" x="500" y="415" text-anchor="middle">形状 (p, lat, lon)</text>
+  <text class="card-info" x="500" y="432" text-anchor="middle">仅温度 Q · K/day</text>
+  <text class="card-code" x="500" y="458" text-anchor="middle">model.heating(data=Q,</text>
+  <text class="card-code" x="500" y="472" text-anchor="middle">vertical="pressure")</text>
+
+  <!-- Card 4: 3D Sigma -->
+  <rect class="card" x="606" y="334" width="182" height="148" rx="9"/>
+  <text class="card-title" x="697" y="362" text-anchor="middle">三维 σ 层强迫</text>
+  <text class="card-sub" x="697" y="382" text-anchor="middle">多变量动力 + 热力倾向</text>
+  <line class="sep" x1="621" y1="395" x2="773" y2="395"/>
+  <text class="card-info" x="697" y="415" text-anchor="middle">变量 v / d / t / p</text>
+  <text class="card-info" x="697" y="432" text-anchor="middle">单位 s⁻² · K s⁻¹ · s⁻¹</text>
+  <text class="card-code" x="697" y="458" text-anchor="middle">model.forcing(source=</text>
+  <text class="card-code" x="697" y="472" text-anchor="middle">"tend.nc", sigma_...)</text>
+
+  <!-- Card 5: GRD -->
+  <rect class="card" x="803" y="334" width="182" height="148" rx="9"/>
+  <text class="card-title" x="894" y="362" text-anchor="middle">已有原版 GRD</text>
+  <text class="card-sub" x="894" y="382" text-anchor="middle">直接读取 · 不再换算</text>
+  <line class="sep" x1="818" y1="395" x2="970" y2="395"/>
+  <text class="card-info" x="894" y="415" text-anchor="middle">经典 T42L20 格式</text>
+  <text class="card-info" x="894" y="432" text-anchor="middle">可指定 case 编号</text>
+  <text class="card-code" x="894" y="458" text-anchor="middle">model.forcing(file=</text>
+  <text class="card-code" x="894" y="472" text-anchor="middle">"f.t42.grd", case=1)</text>
+</svg>

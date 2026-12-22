@@ -44,7 +44,17 @@ ds = result.to_xarray()
 
 ```python
 print(list(ds.data_vars))
-print(ds["t"].dims, ds["t"].attrs.get("units"))
+print(ds["t"].dims, ds["t"].shape, ds["t"].attrs.get("units"))
+print(ds.lev.values)
+```
+
+上面 5 天冬季赤道加热试验（`lon=150, lat=0, radius=(30, 15), amplitude=2`）的实际输出如下：
+
+```text
+['psi', 'chi', 'u', 'v', 'w', 't', 'z', 'p']
+('day', 'lev', 'lat', 'lon') (5, 20, 64, 128) K
+[1000.  950.  900.  850.  700.  600.  500.  400.  300.  250.
+  200.  150.  100.   70.   50.   30.   20.   10.    7.    5.]
 ```
 
 ### 02 选择特定气压层与日期
@@ -76,24 +86,30 @@ z = ds["z"].sel(lev=200).isel(day=-1)
 u = ds["u"].sel(lev=200).isel(day=-1)
 v = ds["v"].sel(lev=200).isel(day=-1)
 
-fig, ax = plt.subplots()
-z.plot.contourf(ax=ax, levels=15)
+fig, ax = plt.subplots(figsize=(8.2, 3.8))
+z.plot.contourf(ax=ax, levels=15, cmap="RdBu_r")
 ax.quiver(ds.lon[::4], ds.lat[::2], u.values[::2, ::4], v.values[::2, ::4])
 plt.show()
 ```
 
+![第 5 天 200 hPa 位势高度与风场扰动示例图](../_static/result-z200-wind.png)
+
 ### 05 画经向垂直剖面
 
 ```python
-section = ds["t"].isel(day=-1).sel(lon=180, method="nearest")
-section.plot(y="lev", yincrease=False)
+section = ds["t"].isel(day=-1).sel(lon=150, method="nearest")
+section.plot.contourf(y="lev", yincrease=False, levels=15, cmap="RdBu_r")
 ```
+
+![第 5 天 150°E 经向垂直温度扰动剖面图](../_static/result-t-section.png)
 
 ### 06 查看逐日演变（至少两天）
 
 ```python
 peak = ds["t"].sel(lev=500).max(("lat", "lon"))
-peak.plot()
+peak.plot(marker="o")
 ```
+
+![第 1 至 5 天 500 hPa 最大温度扰动逐日演变图](../_static/result-t500-evolution.png)
 
 更多文件用途（`dayNN.npz`、`result.grd`、`manifest.json`、`steps.csv`）与断点续跑条件见[输出文件、历史记录与断点续跑](../user-guide/history-and-output.md)。完整多步脚本见[综合实例](combined.md)，对照试验见[比较试验与物理诊断](comparisons.md)。

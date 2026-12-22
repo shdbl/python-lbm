@@ -58,7 +58,7 @@ python -m python_lbm native check
 - 成功时退出码为 0。主入口不把 manifest 打印到标准输出；结果记录在积分目录的 `manifest.json`，积分日志同时复制到 `stdout.log`、`stderr.log`。
 - 参数错误或配置校验失败由 `argparse` 打印用法和错误，退出码为 2。
 - `FileExistsError`、`FileNotFoundError`、`ValueError`、`NotImplementedError` 等运行期错误未被主入口包装，Python 打印 traceback，退出码为 1。
-- 输出路径默认独占创建。重复运行请更换输出路径，或在校验通过时使用 `--resume`。`history_files`、`restart_schedule` 启用时不支持断点续跑。
+- 输出路径默认不会覆盖已有内容。重复运行请更换输出路径，或在校验通过时使用 `--resume`。`history_files`、`restart_schedule` 启用时不支持断点续跑。
 - `native build`、`native wheel` 和 `python_lbm.verify` 是源码树工具；wheel 不包含构建所需源码、历史夹具或 `CHECKSUMS.md5`。
 
 配置字段见 [参数参考](parameters.md)，输出文件格式见 [文件格式](formats.md)，分步与续跑示例见 [输出文件、历史记录与断点续跑](../user-guide/history-and-output.md)。
@@ -184,7 +184,7 @@ python -m python_lbm.performance [micro|parallel] [--out PATH] [--root PATH]
     [--workers N] [--days N] [--no-runs]
 ```
 
-`micro` 测量谱变换、积分和 I/O 微基准；`parallel` 比较串行与隔离并行运行。`--out` 以独占方式写 JSON 报告并打印摘要；省略时把完整报告打印到标准输出。默认 `micro`，`--workers 4`、`--days 1`；`--no-runs` 只运行微基准部分。
+`micro` 测量谱变换、积分和 I/O 微基准；`parallel` 比较串行与隔离并行运行。`--out` 会写入新的 JSON 报告并打印摘要（不覆盖已有文件）；省略时把完整报告打印到标准输出。默认 `micro`，`--workers 4`、`--days 1`；`--no-runs` 只运行微基准部分。
 
 ### 其他模块
 

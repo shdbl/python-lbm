@@ -27,13 +27,20 @@ def _is_valid_dir(path: Path) -> bool:
 
 
 def data_dir() -> Path:
-    """Return the directory containing python-lbm's bundled NCEP/ETOPO5 sample files.
+    """返回随包配套 NCEP/ETOPO5 示例数据目录。
 
-    Search order:
-    1. ``PYTHON_LBM_DATA_DIR`` environment variable (when set and non-empty).
-    2. Installed ``python_lbm_data`` companion package (``python-lbm-data`` on PyPI).
-    3. ``./data`` under the current working directory (e.g. unzipped Windows ZIP).
-    4. ``packaging/data`` inside a source checkout.
+    查找顺序：``PYTHON_LBM_DATA_DIR`` 环境变量 -> 已安装的 ``python_lbm_data``
+    数据包 -> 当前目录 ``./data`` -> 源码仓库 ``packaging/data`` 。
+
+    Returns
+    -------
+    pathlib.Path
+        包含配套数据文件的目录路径。
+
+    Raises
+    ------
+    FileNotFoundError
+        未找到有效的配套数据目录时抛出。
     """
     env_dir = os.environ.get("PYTHON_LBM_DATA_DIR", "").strip()
     if env_dir:
@@ -67,7 +74,20 @@ def data_dir() -> Path:
 
 
 def data_file(name: str, *, verify_hash: bool = False) -> Path:
-    """Return the path to one bundled sample data file by filename."""
+    """按文件名获取单个配套数据文件路径。
+
+    Parameters
+    ----------
+    name : str
+        配套数据文件名（不含目录路径）。
+    verify_hash : bool, default=False
+        设为 ``True`` 时校验文件大小与 SHA-256 哈希。
+
+    Returns
+    -------
+    pathlib.Path
+        数据文件的绝对路径。
+    """
     filename = str(name)
     if not filename or Path(filename).name != filename:
         raise ValueError(f"bundled data filename must not include directories: {name!r}")
@@ -100,7 +120,13 @@ def data_file(name: str, *, verify_hash: bool = False) -> Path:
 
 
 def data_provenance() -> dict:
-    """Return parsed provenance metadata (``provenance.json``) for the bundled data."""
+    """读取配套数据的 ``provenance.json`` 元数据。
+
+    Returns
+    -------
+    dict
+        解析后的来源与校验元数据字典。
+    """
     root = data_dir()
     path = root / "provenance.json"
     if not path.is_file():
@@ -109,7 +135,13 @@ def data_provenance() -> dict:
 
 
 def verify_data() -> dict[str, Path]:
-    """Verify file sizes and SHA-256 digests of all three bundled sample files."""
+    """校验全部三个配套数据文件的大小与 SHA-256 哈希。
+
+    Returns
+    -------
+    dict of str to pathlib.Path
+        文件名到已校验文件路径的映射。
+    """
     return {name: data_file(name, verify_hash=True) for name in DATA_FILES}
 
 

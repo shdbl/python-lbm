@@ -178,13 +178,57 @@ def pressure_heating(source, *, surface_pressure=None, terrain=None, ps_source=N
                      ps_units=None, terrain_units=None, lat=None, lon=None,
                      lat_units=None, lon_units=None, assume_target=False,
                      unit_policy="strict", regrid=False, vertical_method="log-linear"):
-    """Return a ForcingDataset of a steady temperature tendency on explicit SIG20.
+    """将气压层三维静态温度倾向插值到 CLASSIC ``SIG20`` 层表。
 
-    Arrays have axes (pressure, lat, lon); manually supplied auxiliary arrays
-    share their horizontal coordinates. DataArrays carry their own labeled grid.
-    A Gtool basic_state supplies Ps directly on T42. Terrain and metadata are
-    optional; positive heating is the default sign, with positive_cooling
-    explicitly reversed.
+    常规科研试验推荐直接通过 :meth:`python_lbm.LBM.heating` 传入
+    ``data=..., vertical="pressure"``（高层接口默认 ``unit_policy="convert"``
+    且 ``regrid=True``）。本底层函数适合需要单独检查转换结果或复用强迫文件的场景。
+
+    Parameters
+    ----------
+    source : xarray.DataArray, str, pathlib.Path, or numpy.ndarray
+        气压层三维静态加热场，轴顺序为 ``(pressure, lat, lon)``；
+        气压坐标必须为正且从大到小严格递减。
+    surface_pressure : array-like or xarray.DataArray, optional
+        手动传入地面气压场（与 ``basic_state`` 互斥）。
+    terrain : array-like or xarray.DataArray, optional
+        地形高度（m）。
+    basic_state : str or pathlib.Path, optional
+        基本态 Gtool3 文件路径；省略 ``surface_pressure`` 时从中读取地面气压 ``GAPS``。
+    basic_selection : dict, optional
+        读取基本态时的选择字段（如 ``start_date``、``calendar``）。
+    units : str, optional
+        加热率单位（如 ``"K s-1"`` 或 ``"K/day"``）；带单位的 ``DataArray`` 可省略。
+    pressure_levels : array-like, optional
+        无坐标 NumPy 输入对应的气压层数组。
+    pressure_units : str, optional
+        气压坐标单位（如 ``"hPa"``）。
+    variable : str, optional
+        ``source`` 为 NetCDF 文件路径时指定变量名。
+    ps_units, terrain_units : str, optional
+        手动地面气压 / 地形的单位。
+    lat, lon : array-like, optional
+        无坐标 NumPy 输入的纬度、经度坐标。
+    lat_units, lon_units : str, optional
+        纬度、经度单位。
+    assume_target : bool, default=False
+        无坐标输入是否已位于 T42 目标网格。
+    unit_policy : {"strict", "convert"}, default="strict"
+        单位策略；输入为 ``K/day`` 时需显式设为 ``"convert"``。
+    regrid : bool, default=False
+        是否允许将非 T42 全球规则网格双线性重网格到 T42。
+    vertical_method : {"log-linear"}, default="log-linear"
+        垂直插值方法，当前固定为对数气压线性插值（不做外推）。
+
+    Returns
+    -------
+    ForcingDataset
+        插值到 ``classic_sig20`` 上的稳态温度倾向强迫数据集（float64，``K s-1``）。
+
+    Raises
+    ------
+    ForcingError
+        单位不兼容、目标压力超出输入范围或参数组合非法时抛出。
     """
     if vertical_method != "log-linear":
         _fail("E_METHOD_UNSUPPORTED", "pressure_heating supports log-linear vertical interpolation")
@@ -334,5 +378,21 @@ def pressure_heating(source, *, surface_pressure=None, terrain=None, ps_source=N
 
 
 def convert_pressure_heating(source, destination, **options):
-    """Convert a pressure-level heating field and write one classic GRD/sidecar."""
+    """将气压层三维加热场插值到 ``SIG20`` 并写出经典 GRD 与 provenance 文件。
+
+    Parameters
+    ----------
+    source : xarray.DataArray, str, pathlib.Path, or numpy.ndarray
+        气压层三维静态加热场。
+    destination : str or pathlib.Path
+        输出强迫 GRD 文件路径。
+    **options
+        传递给 :func:`pressure_heating` 的所有关键字参数（如 ``basic_state``、
+        ``unit_policy="convert"``、``regrid=True``）。
+
+    Returns
+    -------
+    dict
+        包含写出路径与 provenance 记录路径的报告字典。
+    """
     return write_forcing_grd(pressure_heating(source, **options), Path(destination))

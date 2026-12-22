@@ -128,11 +128,23 @@ def _from_path(path, base_dir, stage):
 
 
 def load_experiment(source, *, base_dir=None, stage=None):
-    """Validate and normalize a JSON/YAML path or mapping.
+    """校验并规范化 JSON/YAML 配置文件或 Python 配置字典。
 
-    Paths become absolute against the configuration directory (or explicit
-    ``base_dir``); all other values are left as declared.  ``stage``, when
-    supplied, also enforces that stage's required sections.
+    所有相对路径按配置文件所在目录 (或显式 ``base_dir`` ) 解析为绝对路径。
+
+    Parameters
+    ----------
+    source : str, pathlib.Path, or mapping
+        配置文件路径或配置字典。
+    base_dir : str or pathlib.Path, optional
+        解析相对路径的基准目录。
+    stage : str, optional
+        若指定，同时校验该阶段所需的必需配置段。
+
+    Returns
+    -------
+    Experiment
+        已校验并规范化路径的配置映射对象。
     """
     if isinstance(source, (str, os.PathLike)):
         raw, base, fmt, origin = _from_path(source, base_dir, stage)
@@ -168,11 +180,25 @@ def load_experiment(source, *, base_dir=None, stage=None):
 
 def run_experiment(experiment_or_path, stage="run", *, base_dir=None, command=None,
                    resume=False):
-    """Run one stage from a path, a raw mapping or a loaded experiment.
+    """从配置文件路径、原始字典或 :class:`Experiment` 执行指定阶段。
 
-    Returns the manifest dictionary written by ``run_stage``.  The first
-    positional argument follows ``load_experiment``; ``stage`` defaults to
-    the full ``run`` pipeline.
+    Parameters
+    ----------
+    experiment_or_path : str, pathlib.Path, mapping, or Experiment
+        试验配置来源。
+    stage : str, default="run"
+        要执行的阶段（如 ``"basic"``, ``"forcing"``, ``"integrate"``, ``"postprocess"``, ``"run"``）。
+    base_dir : str or pathlib.Path, optional
+        解析相对路径的基准目录。
+    command : str, optional
+        写入 manifest 记录的命令行字符串。
+    resume : bool, default=False
+        设为 ``True`` 时尝试从已有检查点继续运行。
+
+    Returns
+    -------
+    dict
+        阶段执行完成后写入的 manifest 字典。
     """
     if isinstance(experiment_or_path, (str, os.PathLike)):
         path = Path(experiment_or_path)

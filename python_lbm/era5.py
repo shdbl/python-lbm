@@ -31,15 +31,33 @@ LEVEL_UNITS_TO_HPA = {
 def prepare_heating(source, *, name="real_heat", units=None, lat=None, lon=None,
                     lat_dim=None, lon_dim=None, lat_units=None, lon_units=None,
                     assume_target=False, metadata=None):
-    """Regrid a real-heating horizontal pattern and require declared K/day units.
+    """校验并重网格二维真实加热水平场到 T42 网格（单位 ``K/day``）。
 
-    The result is a 64x128 float64 pattern in K/day ready for
-    ``make_forcing.generate(khpr=5, real_heat=...)`` (which applies the chosen
-    vertical profile and divides by its explicit ``s2d`` seconds-per-day).
-    Unknown units are rejected; in particular the archived rf_ATP pattern,
-    labelled ``kpre*1e6`` without a physical-unit basis, cannot pass this
-    function.  It can only be checked geometrically through ``regrid`` with
-    no units argument.
+    Parameters
+    ----------
+    source : numpy.ndarray, xarray.DataArray, or mapping
+        二维水平加热场。必须显式声明物理单位（可转换为 ``K/day``）。
+    name : str, default="real_heat"
+        字段名称，用于报错和 provenance 记录。
+    units : str, optional
+        加热率单位（带单位的 ``DataArray`` 可省略）。
+    lat, lon : array-like, optional
+        无坐标 NumPy 输入的纬度、经度数组。
+    lat_dim, lon_dim : str, optional
+        纬度、经度维度名。
+    lat_units, lon_units : str, optional
+        纬度、经度单位。
+    assume_target : bool, default=False
+        无坐标输入是否已位于 64×128 T42 网格。
+    metadata : dict, optional
+        写入 provenance 的附加来源信息。
+
+    Returns
+    -------
+    pattern : numpy.ndarray
+        形状为 ``(64, 128)`` 的 float64 加热场（K/day）。
+    provenance : dict
+        输入来源、单位与重网格记录。
     """
     values, provenance = regrid(
         source, name=name, lat=lat, lon=lon, lat_dim=lat_dim, lon_dim=lon_dim,
@@ -61,7 +79,20 @@ def prepare_heating(source, *, name="real_heat", units=None, lat=None, lon=None,
 
 
 def write_provenance(path, provenance):
-    """Write a provenance JSON record exclusively (no overwrite)."""
+    """独占写出 provenance JSON 文件（不覆盖已有文件）。
+
+    Parameters
+    ----------
+    path : str or pathlib.Path
+        输出 JSON 文件路径。
+    provenance : dict
+        待写入的元数据字典。
+
+    Returns
+    -------
+    pathlib.Path
+        写出的文件路径。
+    """
     if not isinstance(provenance, dict):
         raise TypeError("provenance must be a mapping")
     path = Path(path)
@@ -70,10 +101,21 @@ def write_provenance(path, provenance):
 
 
 def write_pattern(path, pattern, provenance):
-    """Write one 64x128 big-endian float64 Gtool pattern and its provenance.
+    """独占写出 64×128 大端 float64 Gtool 二维加热场及其 provenance 文件。
 
-    The sidecar is named ``<file>.provenance.json``.  Both files are created
-    exclusively; an existing output is never overwritten.
+    Parameters
+    ----------
+    path : str or pathlib.Path
+        输出 Gtool pattern 文件路径（同时生成 ``<path>.provenance.json``）。
+    pattern : array-like
+        形状为 ``(64, 128)`` 的有限二维数组。
+    provenance : dict
+        元数据字典。
+
+    Returns
+    -------
+    tuple of pathlib.Path
+        ``(pattern_path, provenance_path)``。
     """
     path = Path(path)
     arr = np.asarray(pattern, dtype="f8")
@@ -149,38 +191,41 @@ def _level_coordinate(da, key, level_dim, levels):
 def prepare_era5_basic(fields, *, levels, terrain, ps_source, smooth_degree=42,
                        ozm=False, osw=False, metadata=None, field_units=None,
                        terrain_units=None, gravity=9.80665):
-    """Build T42L20 basic-state fields from already-averaged ERA5 DataArrays.
+    """由已按目标月份平均的 ERA5 ``DataArray`` 构建 T42L20 基本态字段。
 
-    ``fields`` maps canonical names to xarray.DataArray objects:
+    输入不能包含时间维或多余维度，且每个变量必须声明单位（或通过
+    ``field_units`` / ``terrain_units`` 显式指定）。
 
-      * ``u``, ``v`` (m s-1), ``t`` (K), ``z`` (geopotential, m2 s-2),
-        ``q`` (kg kg-1): 3D with one pressure-level dimension and lat/lon;
-      * ``slp`` (Pa, mean sea level pressure) and/or ``ps`` (Pa, surface
-        pressure): 2D lat/lon.
+    Parameters
+    ----------
+    fields : dict of str to xarray.DataArray
+        变量字典，三维变量为 ``u`` , ``v`` (m s-1), ``t`` (K),
+        ``z`` (位势, m2 s-2), ``q`` (kg kg-1)；二维变量为
+        ``slp`` (Pa) 或 ``ps`` (Pa)。
+    levels : array-like
+        从大到小排列的气压层列表（hPa）。
+    terrain : xarray.DataArray
+        二维地形高度（m）。
+    ps_source : {"z2ps", "slp", "direct"}
+        地面气压获取方式（无默认值，因为会显著影响结果）。
+    smooth_degree : int or None, default=42
+        谱截断阶数（1–42）；设为 ``None`` 跳过平滑。
+    ozm, osw : bool, default=False
+        是否取纬向平均 / 仅保留纬向非对称部分。
+    metadata : dict, optional
+        写入 provenance 的附加来源信息。
+    field_units, terrain_units : dict or str, optional
+        显式指定变量/地形单位（覆盖或补充 DataArray 属性）。
+    gravity : float, default=9.80665
+        将位势 ``z`` 换算为位势高度时使用的重力加速度（m s-2）。
 
-    ``terrain`` is a 2D lat/lon DataArray in metres; ``levels`` is the
-    explicit descending pressure-level list in hPa matching the vertical
-    coordinate.  ``ps_source`` is required and must be one of ``"z2ps"``
-    (derive Ps from geopotential), ``"slp"`` (ecmsbs-style temporary
-    Z2PS -> P2S(T,Q) -> SLP -> Ps chain) or ``"direct"`` (use supplied
-    ``ps``).  No default is provided because this choice changes the result.
-
-    Inputs must already be averaged over the chosen ERA5 time window and
-    calendar; a time dimension or other extra dimension is rejected rather
-    than silently selected or averaged.  Units must be declared in each
-    DataArray (or supplied explicitly via ``field_units``/``terrain_units``).
-    The only data conversions are the unit-required ones for the WK chain:
-    ERA5 geopotential ``z`` (m2 s-2) is divided by ``gravity`` (default
-    standard gravity 9.80665 m s-2) to obtain geopotential height (m), and
-    ``slp``/``ps`` (Pa) are divided by 100 to obtain the hPa pressure used by
-    the WK basic-state chain; declared pressure-level coordinates are
-    converted Pa/mb -> hPa.  All conversions are recorded in the returned
-    provenance.  The horizontal fields are bilinearly regridded to T42
-    Gaussian by :func:`python_lbm.regrid.regrid`.
-
-    Returns ``(basic_fields, provenance)`` where ``basic_fields`` has the
-    WK names GAU, GAV, GAT, GAPS, GAQ (float32, sigma levels 20x64x128;
-    GAPS 1x64x128), ready for :func:`python_lbm.make_basic.save`.
+    Returns
+    -------
+    basic_fields : dict of str to numpy.ndarray
+        包含 ``GAU``、``GAV``、``GAT``、``GAQ``（``(20, 64, 128)``）与
+        ``GAPS``（``(1, 64, 128)``）的 float32 基本态字典。
+    provenance : dict
+        包含输入来源、单位换算与重网格信息的元数据字典。
     """
     if not isinstance(fields, dict) or not fields:
         raise GridError("fields must be a non-empty mapping of canonical names to DataArrays")

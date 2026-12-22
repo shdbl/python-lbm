@@ -968,9 +968,24 @@ def _validate_redistribute(section, path):
 
 
 def validate_config(config, stage=None):
-    """Validate all present sections before any output or file is touched.
+    """在创建输出或触碰文件前校验所有已出现的配置段。
 
-    Returns the original mapping; paths are not resolved or rewritten here.
+    Parameters
+    ----------
+    config : dict
+        待校验的原始试验配置字典（不会在此处解析或改写路径）。
+    stage : str, optional
+        若指定，额外校验该阶段必需的配置段。
+
+    Returns
+    -------
+    dict
+        校验通过后返回原配置字典。
+
+    Raises
+    ------
+    ConfigError
+        存在未知字段、非法类型、越界数值或字段冲突时抛出。
     """
     if stage is not None and stage not in {"basic", "forcing", "integrate",
                                            "postprocess", "redistribute", "run"}:

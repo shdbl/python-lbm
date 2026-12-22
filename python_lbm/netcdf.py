@@ -15,6 +15,26 @@ def export(folder, days=30, *, opl=True, fact=None, filename="result.grd", nc_na
            pressure_levels_hpa=None, pressure_interpolation=None,
            pressure_boundary=None, pressure_bcrit=None,
            pressure_coordinate_name=None, calendar=None, perpet=None):
+    """将积分目录中的逐日结果导出为 NetCDF 文件。
+
+    Parameters
+    ----------
+    folder : str or pathlib.Path
+        积分输出目录。
+    days : int, default=30
+        导出的天数。
+    opl : bool, default=True
+        ``True`` 输出气压层；``False`` 输出原生 σ 层。
+    nc_name : str, default="prediction.nc"
+        输出 NetCDF 文件名。
+    pressure_levels_hpa : list of float, optional
+        自定义输出气压层列表 (hPa)。
+
+    Returns
+    -------
+    pathlib.Path
+        写出的 NetCDF 文件路径。
+    """
     from netCDF4 import Dataset
     from .calendar_policy import policy_from_integration
     folder = Path(folder)

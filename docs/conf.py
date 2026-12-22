@@ -126,6 +126,18 @@ html_theme_options = {
     "header_links_before_dropdown": 6,
     "navbar_center": [],
     "navbar_end": ["theme-switcher", "navbar-icon-links"],
+    "icon_links": [
+        {
+            "name": "GitHub",
+            "url": "https://github.com/shdbl/python-lbm",
+            "icon": "fa-brands fa-github",
+        },
+        {
+            "name": "PyPI",
+            "url": "https://pypi.org/project/python-lbm/",
+            "icon": "fa-solid fa-box",
+        },
+    ],
 }
 
 # Keep original Fortran distribution materials out of source control.

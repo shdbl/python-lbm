@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" role="img" aria-label="输出文件用途关系图">
+  <style>
+    .root { fill: #00675f; }
+    .rtxt { font: 700 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #ffffff; }
+    .edge { stroke: #64748b; stroke-width: 1.7; fill: none; }
+    .arrow { fill: #64748b; }
+    .group { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .group-hi { fill: #ecfdf5; stroke: #00675f; stroke-width: 1.9; }
+    .g-title { font: 700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .fname { font: 700 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #00675f; }
+    .desc { font: 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .sep { stroke: #e2e8f0; stroke-width: 1; }
+    .warn { font: 600 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #b45309; }
+    @media (prefers-color-scheme: dark) {
+      .group { fill: #1e293b; stroke: #475569; }
+      .group-hi { fill: #0f2f2b; stroke: #2dd4bf; }
+      .g-title { fill: #f1f5f9; }
+      .fname { fill: #5eead4; }
+      .desc { fill: #cbd5e1; }
+      .sep { stroke: #334155; }
+      .edge { stroke: #94a3b8; }
+      .arrow { fill: #94a3b8; }
+      .warn { fill: #fcd34d; }
+    }
+  </style>
+
+  <!-- Root -->
+  <rect class="root" x="340" y="18" width="280" height="44" rx="8"/>
+  <text class="rtxt" x="480" y="45" text-anchor="middle">一次运行产生的输出目录文件</text>
+
+  <!-- Connectors -->
+  <path class="edge" d="M 480 62 V 88"/>
+  <path class="edge" d="M 128 88 H 832"/>
+  <path class="edge" d="M 128 88 V 114"/>
+  <path class="edge" d="M 362 88 V 114"/>
+  <path class="edge" d="M 598 88 V 114"/>
+  <path class="edge" d="M 832 88 V 114"/>
+  <polygon class="arrow" points="128,120 123,110 133,110"/>
+  <polygon class="arrow" points="362,120 357,110 367,110"/>
+  <polygon class="arrow" points="598,120 593,110 603,110"/>
+  <polygon class="arrow" points="832,120 827,110 837,110"/>
+
+  <!-- Group 1: Analysis -->
+  <rect class="group-hi" x="20" y="122" width="216" height="178" rx="9"/>
+  <text class="g-title" x="128" y="150" text-anchor="middle">日常分析与作图</text>
+  <line class="sep" x1="36" y1="164" x2="220" y2="164"/>
+  <text class="fname" x="128" y="190" text-anchor="middle">prediction.nc</text>
+  <text class="desc" x="128" y="209" text-anchor="middle">推荐直接用 to_xarray() 读取</text>
+  <text class="desc" x="128" y="226" text-anchor="middle">默认标准气压层 · 扰动场</text>
+  <line class="sep" x1="48" y1="240" x2="208" y2="240"/>
+  <text class="fname" x="128" y="262" text-anchor="middle">result.grd</text>
+  <text class="desc" x="128" y="280" text-anchor="middle">兼容旧 GRD 工具的二进制结果</text>
+
+  <!-- Group 2: Daily snapshots -->
+  <rect class="group" x="254" y="122" width="216" height="178" rx="9"/>
+  <text class="g-title" x="362" y="150" text-anchor="middle">原始积分快照</text>
+  <line class="sep" x1="270" y1="164" x2="454" y2="164"/>
+  <text class="fname" x="362" y="194" text-anchor="middle">day01.npz ... dayNN.npz</text>
+  <text class="desc" x="362" y="216" text-anchor="middle">积分器每日保存的状态</text>
+  <text class="desc" x="362" y="233" text-anchor="middle">用于重新后处理或日尺度诊断</text>
+  <line class="sep" x1="282" y1="246" x2="442" y2="246"/>
+  <text class="fname" x="362" y="266" text-anchor="middle">steps.csv</text>
+  <text class="desc" x="362" y="283" text-anchor="middle">每步实际步长与峰值风速记录</text>
+
+  <!-- Group 3: Resume vs Restart -->
+  <rect class="group" x="490" y="122" width="216" height="178" rx="9"/>
+  <text class="g-title" x="598" y="150" text-anchor="middle">续跑与状态归档</text>
+  <line class="sep" x1="506" y1="164" x2="690" y2="164"/>
+  <text class="fname" x="598" y="190" text-anchor="middle">resume_state.npz</text>
+  <text class="desc" x="598" y="209" text-anchor="middle">中断后 resume=True 读这个</text>
+  <line class="sep" x1="518" y1="226" x2="678" y2="226"/>
+  <text class="fname" x="598" y="248" text-anchor="middle">restart.npz</text>
+  <text class="desc" x="598" y="266" text-anchor="middle">最终状态归档快照</text>
+  <text class="warn" x="598" y="284" text-anchor="middle">⚠ 不能直接用于续跑新试验</text>
+
+  <!-- Group 4: Status & Debug -->
+  <rect class="group" x="724" y="122" width="216" height="178" rx="9"/>
+  <text class="g-title" x="832" y="150" text-anchor="middle">运行记录与排错</text>
+  <line class="sep" x1="740" y1="164" x2="924" y2="164"/>
+  <text class="fname" x="832" y="190" text-anchor="middle">manifest.json</text>
+  <text class="desc" x="832" y="209" text-anchor="middle">先看 status 是否 succeeded</text>
+  <line class="sep" x1="752" y1="226" x2="912" y2="226"/>
+  <text class="fname" x="832" y="248" text-anchor="middle">run.json · stderr.log</text>
+  <text class="desc" x="832" y="266" text-anchor="middle">核对实际运行参数（后端/线程）</text>
+  <text class="desc" x="832" y="283" text-anchor="middle">与失败时的报错详情</text>
+</svg>

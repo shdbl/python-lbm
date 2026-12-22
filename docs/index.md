@@ -45,7 +45,9 @@ ds = result.to_xarray()                                          # ④ 后处理
 
 ## 按 LBM 四步流程查阅
 
-整个手册按原版 LBM 的四个步骤组织，每个板块都先给出**最简推荐写法**，再列出不同输入源和**可选参数**。
+![python-lbm 四步工作流：生成背景态 → 生成强迫 → 运行模式 → 后处理](_static/lbm-workflow.svg)
+
+整个手册按原版 LBM 的四个步骤组织，每个板块都先给出**最简推荐写法**，再列出不同输入源和**可选参数**。日常查用法也可以直接打开[一页速查卡（Cheat Sheet）](user-guide/cheatsheet.md)。
 
 ### ① 生成背景态（对应原版 `ncepsbs`）
 
@@ -134,6 +136,7 @@ getting-started/installation
 第一次用 LBM <getting-started/first-map>
 getting-started/quickstart
 从原版 LBM 到 python-lbm <tutorials/from-zero-lbm>
+user-guide/cheatsheet
 user-guide/concepts
 getting-started/data-distribution
 ```

@@ -215,7 +215,7 @@ restart_schedule, monitor, threads, numerical_code_hashes, input_hashes
 
 ## 读取与验证边界
 
-- `python_lbm` 写入的 GRD/NetCDF 都是独占发布；目标已存在时不会覆盖。结果 sidecar 与主文件一起原子放置。
+- `python_lbm` 写入的 GRD/NetCDF 均不会覆盖已有文件，目标已存在时直接报错，并与配套说明文件一并生成。
 - `python_lbm.io`、`python_lbm.gtool`、`python_lbm.netcdf` 的读取器校验尺寸、精度、头字段和缺测；未知布局或缺少必要元数据时拒绝，不猜测单位。
 - `python -m python_lbm.verify` 只用于源码树历史基准对照；`python_lbm.validate_run.validate` 是固定 30 天归档的回归函数，两者都不是通用的结果质量检查器。常用查看方式见 [输出文件、历史记录与断点续跑](../user-guide/history-and-output.md)。
 

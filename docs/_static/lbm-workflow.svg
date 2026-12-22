@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 190" role="img" aria-label="python-lbm 四步工作流">
+  <style>
+    .title { font: 700 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .sub { font: 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .code { font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #00675f; }
+    .badge { font: 700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #ffffff; }
+    .box { fill: #f8fafc; stroke: #00675f; stroke-width: 1.8; rx: 10; }
+    .arrow { stroke: #00675f; stroke-width: 2; fill: none; marker-end: url(#arr); }
+    @media (prefers-color-scheme: dark) {
+      .title { fill: #e2e8f0; }
+      .sub { fill: #94a3b8; }
+      .code { fill: #5eead4; }
+      .box { fill: #1e293b; stroke: #2dd4bf; }
+      .arrow { stroke: #2dd4bf; }
+    }
+  </style>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#00675f"/>
+    </marker>
+  </defs>
+
+  <!-- Step 1 -->
+  <rect class="box" x="14" y="28" width="194" height="134" rx="10"/>
+  <rect x="28" y="16" width="54" height="22" rx="11" fill="#00675f"/>
+  <text class="badge" x="55" y="31" text-anchor="middle">STEP 1</text>
+  <text class="title" x="111" y="64" text-anchor="middle">① 生成背景态</text>
+  <text class="sub" x="111" y="86" text-anchor="middle">原版 ncepsbs</text>
+  <text class="code" x="111" y="114" text-anchor="middle">model.basic_state(...)</text>
+  <text class="sub" x="111" y="138" text-anchor="middle">自带 NCEP / 已有文件 / ERA</text>
+
+  <line class="arrow" x1="208" y1="95" x2="244" y2="95"/>
+
+  <!-- Step 2 -->
+  <rect class="box" x="248" y="28" width="194" height="134" rx="10"/>
+  <rect x="262" y="16" width="54" height="22" rx="11" fill="#00675f"/>
+  <text class="badge" x="289" y="31" text-anchor="middle">STEP 2</text>
+  <text class="title" x="345" y="64" text-anchor="middle">② 生成强迫</text>
+  <text class="sub" x="345" y="86" text-anchor="middle">原版 mkfrcng</text>
+  <text class="code" x="345" y="114" text-anchor="middle">model.heating(...)</text>
+  <text class="sub" x="345" y="138" text-anchor="middle">理想 / 2D / 气压层 / σ层 / GRD</text>
+
+  <line class="arrow" x1="442" y1="95" x2="478" y2="95"/>
+
+  <!-- Step 3 -->
+  <rect class="box" x="482" y="28" width="194" height="134" rx="10"/>
+  <rect x="496" y="16" width="54" height="22" rx="11" fill="#00675f"/>
+  <text class="badge" x="523" y="31" text-anchor="middle">STEP 3</text>
+  <text class="title" x="579" y="64" text-anchor="middle">③ 运行模式</text>
+  <text class="sub" x="579" y="86" text-anchor="middle">原版 tintgr (T42L20 σ层)</text>
+  <text class="code" x="579" y="114" text-anchor="middle">model.run(days=30)</text>
+  <text class="sub" x="579" y="138" text-anchor="middle">默认 intcal=120 · C++ 加速</text>
+
+  <line class="arrow" x1="676" y1="95" x2="712" y2="95"/>
+
+  <!-- Step 4 -->
+  <rect class="box" x="716" y="28" width="190" height="134" rx="10"/>
+  <rect x="730" y="16" width="54" height="22" rx="11" fill="#00675f"/>
+  <text class="badge" x="757" y="31" text-anchor="middle">STEP 4</text>
+  <text class="title" x="811" y="64" text-anchor="middle">④ 后处理</text>
+  <text class="sub" x="811" y="86" text-anchor="middle">原版 gt2gr + CDO</text>
+  <text class="code" x="811" y="114" text-anchor="middle">result.to_xarray()</text>
+  <text class="sub" x="811" y="138" text-anchor="middle">气压层 / σ层 · 扰动场</text>
+</svg>

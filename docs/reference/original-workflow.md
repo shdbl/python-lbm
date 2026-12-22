@@ -27,7 +27,7 @@
 | `RUN` | `$LNHOME/model/bin/linux/lbm2.t42ml20ctintgr`（变体为 `$LBMDIR/bin/$SYSTEM/lbm2.t42ml20ctintgr`） | 原版 T42L20 干模式可执行文件 | 无同名键；Python 调用为 `model.integrate()`、`model.run()`，积分后端由 `integrate.backend` 选择 | `python_lbm` 不启动 Fortran 可执行文件；`backend` 可选 `auto`/`python`/`cpp` |
 | `TDIR` | `$LNHOME/solver/util` | 原版工具目录，脚本 `cd` 后运行 `gt2gr` | 无直接配置键 | `python_lbm` 不切换到工具目录；后处理由 `postprocess` 阶段或 `Result.to_netcdf()` 完成 |
 | `FDIR` | `$LNHOME/F` | 原版强迫输入/输出目录 | `forcing.out`（写入 GRD）；`integrate.steady`/`LBM.forcing(file=...)`（已有 GRD） | `python_lbm` 直接指定文件路径，不要求名为 `F` 的目录 |
-| `DIR` | `$LNHOME/O` | 原版运行目录，存放 `SYSIN`、`SYSOUT`、`Restart.amat` 和运行结果 | `integrate.out`（积分输出目录）；运行日志 `stdout.log`/`stderr.log`；阶段记录 `manifest.json` | 输出目录默认独占创建，不覆盖已有输出；不生成 `SYSIN`/`SYSOUT` |
+| `DIR` | `$LNHOME/O` | 原版运行目录，存放 `SYSIN`、`SYSOUT`、`Restart.amat` 和运行结果 | `integrate.out`（积分输出目录）；运行日志 `stdout.log`/`stderr.log`；阶段记录 `manifest.json` | 输出目录必须是新路径，不覆盖已有输出；不生成 `SYSIN`/`SYSOUT` |
 | `BSFILE` | `$LNHOME/bs/gt3/ncepwin.t42l20`（变体 `$LNHOME/bs/gt3/ncepwin.t42.y48-21`） | 大气基本态 Gtool 文件 | `integrate.basic_state`；`LBM.basic_state(file=...)`；`&nminit.file` 的另一处出现见下 | 不要求 `bs/gt3` 目录；`python_lbm` 只读取声明的 T42L20 Gtool 文件 |
 | `RSTFILE` | `$DIR/Restart.amat` | 周期重启 Gtool 文件 | `integrate.restart_schedule.file`（周期 Gtool UR8）；`integrate.restart` 是最终重启 NPZ 文件名 | 两者是不同产物；当前 Python 不把 `Restart.amat` 当作续跑检查点输入 |
 | `FRC` | `$FDIR/f.t42.grd`（变体 `$FDIR/frc.grd`） | 初始扰动文件，脚本同时写进 `&nmfrc.ffrc` | `integrate.initial`；`LBM` 的初始扰动配置 | `ffrc='$FRC'` 只说明路径；`oper=f` 没有同名 `python_lbm` 键，见 `&nmfrc` 行 |

@@ -402,7 +402,24 @@ def _write_nc_body(temp_path, state, cast_fields, attrs, model_time, calendar,
 
 def write_basic_netcdf(basic_or_source, destination, *, overwrite=False,
                        sidecar=None, **options):
-    """Write a canonical basic state to NetCDF plus a provenance sidecar."""
+    """将规范基本态写出为 NetCDF 文件及 provenance 记录。
+
+    Parameters
+    ----------
+    basic_or_source : BasicState, str, or pathlib.Path
+        待写出的基本态对象或源文件路径。
+    destination : str or pathlib.Path
+        输出 NetCDF 文件路径。
+    overwrite : bool, default=False
+        是否允许覆盖已有输出文件。
+    sidecar : str or pathlib.Path, optional
+        自定义 provenance JSON 输出路径。
+
+    Returns
+    -------
+    dict
+        包含输出路径、哈希与大小的写入报告字典。
+    """
     _check_options(options, _READ_OPTIONS | _WRITE_OPTIONS, "basic-state")
     opts = dict(options)
     write_opts = {k: opts.get(k) for k in _WRITE_OPTIONS if k in opts}
@@ -523,7 +540,24 @@ def _gtool_bytes(chunks):
 
 def write_basic_gtool(basic_or_source, destination, *, cbs=None,
                       overwrite=False, sidecar=None, **options):
-    """Write canonical basic fields as a Gtool cbs0 file (five record pairs)."""
+    """将规范基本态写出为模式可读的 Gtool3 ``cbs0`` 文件（5 组变量对）。
+
+    Parameters
+    ----------
+    basic_or_source : BasicState, str, or pathlib.Path
+        待写出的基本态对象或源文件路径。
+    destination : str or pathlib.Path
+        输出 Gtool3 文件路径。
+    overwrite : bool, default=False
+        是否允许覆盖已有输出文件。
+    sidecar : str or pathlib.Path, optional
+        自定义 provenance JSON 输出路径。
+
+    Returns
+    -------
+    dict
+        包含输出路径、哈希与大小的写入报告字典。
+    """
     _check_options(options, _READ_OPTIONS | _WRITE_OPTIONS, "basic-state")
     if cbs is not None:
         _fail("E_METHOD_UNSUPPORTED",
@@ -592,7 +626,26 @@ def write_basic_gtool(basic_or_source, destination, *, cbs=None,
 
 def convert_basic(source, destination, *, output_format="netcdf",
                   dry_run=False, overwrite=False, **options):
-    """Validate a source and exclusively write NetCDF or Gtool output."""
+    """校验基本态并在 NetCDF 与 Gtool3 格式之间独占转换。
+
+    Parameters
+    ----------
+    source : str, pathlib.Path, or BasicState
+        源基本态文件或对象。
+    destination : str or pathlib.Path
+        目标输出文件路径。
+    output_format : {"netcdf", "gtool"}, default="netcdf"
+        输出文件格式。
+    dry_run : bool, default=False
+        设为 ``True`` 时只校验不写文件。
+    overwrite : bool, default=False
+        是否允许覆盖已有输出文件。
+
+    Returns
+    -------
+    dict
+        写入报告字典。
+    """
     if output_format == "netcdf":
         output_format = "netcdf"
     elif output_format == "gtool":

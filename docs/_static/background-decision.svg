@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 410" role="img" aria-label="背景态入口选择决策树">
+  <style>
+    .q-root { fill: #00675f; }
+    .q-node { fill: #0f766e; }
+    .q-txt { font: 700 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #ffffff; }
+    .edge { stroke: #64748b; stroke-width: 1.8; fill: none; }
+    .pill { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1; }
+    .pill-txt { font: 600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #334155; }
+    .card { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.5; }
+    .card-hi { fill: #ecfdf5; stroke: #00675f; stroke-width: 2; }
+    .card-title { font: 700 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .card-sub { font: 600 10.8px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #0369a1; }
+    .card-info { font: 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .card-code { font: 600 10.2px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #00675f; }
+    .sep { stroke: #e2e8f0; stroke-width: 1; }
+    .arrow { fill: #64748b; }
+    @media (prefers-color-scheme: dark) {
+      .pill { fill: #334155; stroke: #475569; }
+      .pill-txt { fill: #e2e8f0; }
+      .card { fill: #1e293b; stroke: #475569; }
+      .card-hi { fill: #0f2f2b; stroke: #2dd4bf; }
+      .card-title { fill: #f1f5f9; }
+      .card-sub { fill: #7dd3fc; }
+      .card-info { fill: #cbd5e1; }
+      .card-code { fill: #5eead4; }
+      .sep { stroke: #334155; }
+      .edge { stroke: #94a3b8; }
+      .arrow { fill: #94a3b8; }
+    }
+  </style>
+
+  <!-- Orthogonal connectors -->
+  <!-- Q1 (cx=480, y=18..60) -> Card 1 (cx=128) and Q2 (cx=600, y=96) -->
+  <path class="edge" d="M 335 39 H 128 V 236"/>
+  <path class="edge" d="M 600 60 V 96"/>
+
+  <!-- Q2 (cx=600, y=96..138) -> Card 2 (cx=362) and Q3 (cx=714, y=172) -->
+  <path class="edge" d="M 462 117 H 362 V 236"/>
+  <path class="edge" d="M 714 138 V 172"/>
+
+  <!-- Q3 (cx=714, y=172..214) -> Card 3 (cx=596) and Card 4 (cx=832) -->
+  <path class="edge" d="M 596 193 H 572"/>
+  <path class="edge" d="M 596 214 V 236"/>
+  <path class="edge" d="M 832 214 V 236"/>
+
+  <!-- Arrowheads onto all 4 aligned cards (top y=244) -->
+  <polygon class="arrow" points="128,243 123,233 133,233"/>
+  <polygon class="arrow" points="362,243 357,233 367,233"/>
+  <polygon class="arrow" points="596,243 591,233 601,233"/>
+  <polygon class="arrow" points="832,243 827,233 837,233"/>
+
+  <!-- Question nodes -->
+  <rect class="q-root" x="335" y="18" width="290" height="42" rx="8"/>
+  <text class="q-txt" x="480" y="44" text-anchor="middle">1. 手头有背景态气候资料吗？</text>
+
+  <rect class="q-node" x="462" y="96" width="276" height="42" rx="8"/>
+  <text class="q-txt" x="600" y="122" text-anchor="middle">2. 已有生成好的 .t42l20 / .gt3？</text>
+
+  <rect class="q-node" x="572" y="172" width="284" height="42" rx="8"/>
+  <text class="q-txt" x="714" y="198" text-anchor="middle">3. 是哪一种再分析资料？</text>
+
+  <!-- Edge labels -->
+  <rect class="pill" x="195" y="28" width="60" height="22" rx="11"/>
+  <text class="pill-txt" x="225" y="43" text-anchor="middle">没有</text>
+
+  <rect class="pill" x="582" y="67" width="36" height="20" rx="10"/>
+  <text class="pill-txt" x="600" y="81" text-anchor="middle">有</text>
+
+  <rect class="pill" x="394" y="106" width="36" height="22" rx="11"/>
+  <text class="pill-txt" x="412" y="121" text-anchor="middle">是</text>
+
+  <rect class="pill" x="696" y="144" width="36" height="20" rx="10"/>
+  <text class="pill-txt" x="714" y="158" text-anchor="middle">否</text>
+
+  <rect class="pill" x="546" y="216" width="100" height="19" rx="9"/>
+  <text class="pill-txt" x="596" y="229" text-anchor="middle">NCEP / ERA40</text>
+
+  <rect class="pill" x="786" y="216" width="92" height="19" rx="9"/>
+  <text class="pill-txt" x="832" y="229" text-anchor="middle">ERA5 (NetCDF)</text>
+
+  <!-- 4 aligned cards (y=244..394, w=214, gap=20) -->
+  <!-- Card 1: Bundled NCEP -->
+  <rect class="card-hi" x="21" y="244" width="214" height="150" rx="9"/>
+  <text class="card-title" x="128" y="272" text-anchor="middle">自带 NCEP 气候态</text>
+  <text class="card-sub" x="128" y="292" text-anchor="middle">推荐默认 · 无需准备文件</text>
+  <line class="sep" x1="36" y1="305" x2="220" y2="305"/>
+  <text class="card-info" x="128" y="325" text-anchor="middle">可改 months / zonal_mean=True</text>
+  <text class="card-info" x="128" y="342" text-anchor="middle">ousez=True 推算地面气压</text>
+  <text class="card-code" x="128" y="368" text-anchor="middle">model.basic_state(source="NCEP",</text>
+  <text class="card-code" x="128" y="382" text-anchor="middle">  months=(12, 1, 2))</text>
+
+  <!-- Card 2: Existing Gtool -->
+  <rect class="card" x="255" y="244" width="214" height="150" rx="9"/>
+  <text class="card-title" x="362" y="272" text-anchor="middle">已有背景态文件</text>
+  <text class="card-sub" x="362" y="292" text-anchor="middle">直接复用（NCEP / ERA40 等）</text>
+  <line class="sep" x1="270" y1="305" x2="454" y2="305"/>
+  <text class="card-info" x="362" y="325" text-anchor="middle">Gtool3 格式（cbs0）</text>
+  <text class="card-info" x="362" y="342" text-anchor="middle">不能与 source/months 混用</text>
+  <text class="card-code" x="362" y="368" text-anchor="middle">model.basic_state(</text>
+  <text class="card-code" x="362" y="382" text-anchor="middle">  file="basic.t42l20")</text>
+
+  <!-- Card 3: Custom NCEP / ERA40 -->
+  <rect class="card" x="489" y="244" width="214" height="150" rx="9"/>
+  <text class="card-title" x="596" y="272" text-anchor="middle">自备 NCEP / ERA40</text>
+  <text class="card-sub" x="596" y="292" text-anchor="middle">显式传入气候场与地形</text>
+  <line class="sep" x1="504" y1="305" x2="688" y2="305"/>
+  <text class="card-info" x="596" y="325" text-anchor="middle">NCEP 传 cncep= · ERA40 传 cecm=</text>
+  <text class="card-info" x="596" y="342" text-anchor="middle">配合 calt= 指定地形文件</text>
+  <text class="card-code" x="596" y="368" text-anchor="middle">model.basic_state(source=...,</text>
+  <text class="card-code" x="596" y="382" text-anchor="middle">  cncep/cecm=..., calt=...)</text>
+
+  <!-- Card 4: ERA5 -->
+  <rect class="card" x="725" y="244" width="214" height="150" rx="9"/>
+  <text class="card-title" x="832" y="272" text-anchor="middle">自备 ERA5 月平均</text>
+  <text class="card-sub" x="832" y="292" text-anchor="middle">进阶 · 先转换保存为文件</text>
+  <line class="sep" x1="740" y1="305" x2="924" y2="305"/>
+  <text class="card-info" x="832" y="325" text-anchor="middle">需 u/v/t/z/q/ps(或 slp) 与地形</text>
+  <text class="card-info" x="832" y="342" text-anchor="middle">保存后再用 file= 读取</text>
+  <text class="card-code" x="832" y="368" text-anchor="middle">prepare_era5_basic(fields,</text>
+  <text class="card-code" x="832" y="382" text-anchor="middle">  levels=..., terrain=...)</text>
+</svg>

@@ -12,14 +12,46 @@ from .planning import existing_stage_input, normalize_config
 
 
 class Result:
-    """已完成试验的运行记录与输出文件访问接口。"""
+    """已完成试验的运行记录与输出文件访问接口。
+
+    通常由 :meth:`LBM.run` 或 :meth:`Result.open` 返回，用于读取 NetCDF/xarray
+    结果、查询产物路径、复制输出文件或生成加热场峰值报告。
+
+    Attributes
+    ----------
+    manifest : dict
+        运行记录字典的独立副本，包含 ``status``、``inputs``、``outputs``
+        与规范化后的 ``config`` 等字段。
+    """
 
     def __init__(self, manifest):
         self.manifest = copy.deepcopy(manifest)
 
     @classmethod
     def open(cls, source):
-        """从试验目录、积分目录或成功 manifest 文件重新打开已完成结果。"""
+        """从试验目录、积分目录或成功的 manifest 文件重新打开已完成结果。
+
+        Parameters
+        ----------
+        source : str or pathlib.Path
+            试验工作目录（``workdir``）、积分目录或 ``manifest.json`` 路径。
+
+        Returns
+        -------
+        Result
+            对应的结果访问对象。
+
+        Raises
+        ------
+        ValueError
+            运行状态不是 ``"succeeded"`` 或 manifest 结构不合法时抛出。
+
+        Examples
+        --------
+        >>> from python_lbm import Result
+        >>> result = Result.open("runs/winter")
+        >>> ds = result.to_xarray()
+        """
         path = Path(source).resolve()
         if path.is_dir():
             candidates = (path / "postprocess.manifest.json", path / "manifest.json",
@@ -36,11 +68,29 @@ class Result:
 
     @property
     def config(self):
-        """返回运行记录中已规范化配置的独立副本。"""
+        """返回运行记录中已规范化配置的独立副本。
+
+        Returns
+        -------
+        dict
+            规范化后的试验配置字典。
+        """
         return copy.deepcopy(self.manifest["config"]["normalized"])
 
     def paths(self, kind=None):
-        """返回产物路径元组；传入 kind 时只返回对应类型。"""
+        """返回试验产物的路径元组。
+
+        Parameters
+        ----------
+        kind : str, optional
+            按产物类型过滤（如 ``"netcdf"``、``"forcing_grd"``）。
+            省略时返回全部产物路径。
+
+        Returns
+        -------
+        tuple of pathlib.Path
+            匹配的产物文件路径。
+        """
         return tuple(Path(record["path"]) for record in self.manifest["outputs"]
                      if kind is None or record.get("kind") == kind)
 
@@ -57,7 +107,27 @@ class Result:
         return source
 
     def to_netcdf(self, path=None, *, name=None):
-        """返回生成的 NetCDF 路径；指定 path 时以独占方式复制到新路径。"""
+        """返回生成的 NetCDF 文件路径；指定 ``path`` 时复制到新位置（不覆盖已有文件）。
+
+        Parameters
+        ----------
+        path : str or pathlib.Path, optional
+            目标复制路径。若省略则直接返回原输出文件路径；目标已存在时拒绝覆盖。
+        name : str, optional
+            存在多个 NetCDF 输出（如双层次输出）时，按文件名指定目标。
+
+        Returns
+        -------
+        pathlib.Path
+            NetCDF 文件路径。
+
+        Raises
+        ------
+        ValueError
+            无法唯一确定 NetCDF 输出文件或文件哈希校验失败时抛出。
+        FileExistsError
+            指定的目标 ``path`` 已存在时抛出。
+        """
         source = self._netcdf(name)
         if path is None:
             return source
@@ -75,18 +145,75 @@ class Result:
         return destination
 
     def open_xarray(self, *, name=None, **options):
-        """校验并按需打开 NetCDF 数据集；使用后请关闭返回的 Dataset。"""
+        """校验并按需打开 NetCDF 数据集（需在使用后关闭）。
+
+        Parameters
+        ----------
+        name : str, optional
+            存在多个 NetCDF 输出时按文件名选择。
+        **options
+            直接传给 :func:`xarray.open_dataset` 的关键字参数。
+            默认 ``decode_timedelta=False``。
+
+        Returns
+        -------
+        xarray.Dataset
+            已打开的扰动响应数据集；建议配合 ``with`` 语句使用。
+        """
         import xarray as xr
         options.setdefault("decode_timedelta", False)
         return xr.open_dataset(self._netcdf(name), **options)
 
     def to_xarray(self, *, name=None, **options):
-        """加载完整的内存 xarray Dataset 并关闭底层文件。"""
+        """加载完整的内存 :class:`xarray.Dataset` 并自动关闭底层文件。
+
+        所有变量均为**相对于基本态的扰动**；地下气压层在原文件中以
+        ``-999`` 标记缺测，xarray 打开时会自动转为 ``NaN``。
+
+        Parameters
+        ----------
+        name : str, optional
+            存在多个 NetCDF 输出时按文件名选择。
+        **options
+            直接传给 :func:`xarray.open_dataset` 的关键字参数。
+
+        Returns
+        -------
+        xarray.Dataset
+            已载入内存的扰动响应数据集。常规三维变量维度为
+            ``(day, lev, lat, lon)``，地面气压扰动 ``p`` 为 ``(day, lat, lon)``。
+
+        Examples
+        --------
+        >>> ds = result.to_xarray()
+        >>> z200 = ds["z"].sel(lev=200).isel(day=-1)
+        """
         with self.open_xarray(name=name, **options) as dataset:
             return dataset.load()
 
     def heating_report(self):
-        """校验强迫文件并返回实际离散格点上的温度强迫极值报告（K/day）。"""
+        """校验强迫文件并返回实际离散格点上的温度强迫极值报告（K/day）。
+
+        Returns
+        -------
+        dict
+            包含以下键的字典：
+
+            - ``file`` (str): 强迫 GRD 文件路径。
+            - ``units`` (str): 固定为 ``"K/day"``。
+            - ``minimum`` / ``maximum`` (float): 全场最小/最大值。
+            - ``peak`` / ``peak_magnitude`` (float): 绝对值最大处的值与幅值。
+            - ``sigma`` / ``latitude`` / ``longitude`` (float): 峰值所在位置。
+            - ``index`` (list of int): 峰值格点下标 ``[k, j, i]``。
+            - ``integration_scale`` (float): 积分时的 ``scale`` 倍率。
+            - ``scaled_peak`` (float): 乘以 ``scale`` 后的峰值。
+            - ``steady_enabled`` (bool): 是否启用了定常强迫。
+
+        Raises
+        ------
+        ValueError
+            结果未关联唯一强迫文件或文件 SHA-256 校验失败时抛出。
+        """
         import numpy as np
         from .io import forcing
         from .manifest import sha256_file
@@ -122,10 +249,38 @@ class Result:
 
 
 class LBM:
-    """Construct a T42L20 CLASSIC experiment using small research methods.
+    """T42L20 CLASSIC 干线性斜压模式的高层试验接口。
 
-    All execution is delegated to run_experiment, including provenance,
-    input validation and exclusive output creation.
+    通过一个对象依次完成四步流程：
+
+    1. **生成背景态**：:meth:`basic_state`
+    2. **生成强迫**：:meth:`heating` / :meth:`real_heating` / :meth:`forcing`
+    3. **运行模式**：:meth:`configure` (可选) 与 :meth:`run`
+    4. **后处理**：:meth:`output` (运行前可选) 与 :meth:`Result.to_xarray`
+
+    所有执行均委托给 :func:`python_lbm.experiment.run_experiment`，
+    自动完成参数校验、输入哈希记录，且不会覆盖已有输出。
+
+    Parameters
+    ----------
+    resolution : str, default="T42L20"
+        模式分辨率，当前仅支持 ``"T42L20"``。
+    workdir : str or pathlib.Path, default="lbm-experiment"
+        试验工作目录。每次新试验应使用独立目录，默认不覆盖已有输出。
+
+    Raises
+    ------
+    ValueError
+        传入不支持的分辨率时抛出。
+
+    Examples
+    --------
+    >>> from python_lbm import LBM
+    >>> model = LBM(workdir="runs/winter")
+    >>> model.basic_state(source="NCEP", months=(12, 1, 2))
+    >>> model.heating(lon=200, lat=10, radius=(30, 15), amplitude=8)
+    >>> result = model.run(days=30)
+    >>> ds = result.to_xarray()
     """
 
     def __init__(self, resolution="T42L20", workdir="lbm-experiment"):
@@ -139,31 +294,91 @@ class LBM:
 
     @classmethod
     def from_config(cls, source, *, base_dir=None):
+        """从 YAML/JSON 配置文件路径或 Python 字典加载试验。
+
+        Parameters
+        ----------
+        source : str, pathlib.Path, or mapping
+            配置文件路径（``.yaml``/``.yml``/``.json``）或配置字典。
+        base_dir : str or pathlib.Path, optional
+            解析相对路径时的基准目录。传文件路径时默认使用文件所在目录。
+
+        Returns
+        -------
+        LBM
+            加载完成的试验对象。
+        """
         config = load_experiment(source, base_dir=base_dir)
         model = cls(workdir=Path(config["integrate"]["out"]).parent)
         model._config = copy.deepcopy(dict(config))
         return model
 
     def to_config(self):
-        """返回完整试验配置的独立已校验字典副本。"""
+        """返回完整试验配置的独立已校验字典副本。
+
+        Returns
+        -------
+        dict
+            通过校验并解析为绝对路径的完整配置字典。
+        """
         return copy.deepcopy(dict(load_experiment(self._config, stage="run")))
 
     def inspect(self, stage="run"):
-        """查看所选阶段的有效配置、输入依赖与计划路径，不执行积分。"""
+        """查看所选阶段的有效配置、输入依赖与计划路径，不执行积分。
+
+        Parameters
+        ----------
+        stage : str, default="run"
+            要检查的阶段名（如 ``"basic"``、``"forcing"``、``"integrate"``、``"run"``）。
+
+        Returns
+        -------
+        dict
+            包含计划路径、输入依赖和有效配置的诊断字典。
+        """
         from .research import inspect_experiment
         return inspect_experiment(self._config, stage)
 
     def validate(self, stage="run"):
-        """检查配置合法性、新建输出路径冲突与输入文件依赖。"""
+        """检查配置合法性、输出路径冲突与输入文件依赖（不创建文件）。
+
+        Parameters
+        ----------
+        stage : str, default="run"
+            要校验的阶段名。
+
+        Returns
+        -------
+        dict
+            校验结果诊断字典。
+        """
         from .research import inspect_experiment
         return inspect_experiment(self._config, stage, validate=True)
 
     def status(self):
-        """读取已有阶段记录和最后完成的积分步数，不修改实验目录。"""
+        """读取已有阶段记录和最后完成的积分步数，不修改实验目录。
+
+        Returns
+        -------
+        dict
+            包含各阶段状态及 ``progress`` (如 ``completed_days``) 的字典。
+        """
         from .research import experiment_status
         return experiment_status(self._config)
 
     def save_config(self, path):
+        """将已校验试验配置保存为新的 YAML 或 JSON 文件（不覆盖已有文件）。
+
+        Parameters
+        ----------
+        path : str or pathlib.Path
+            输出配置文件路径。扩展名为 ``.yml``/``.yaml`` 时写 YAML，其余写 JSON。
+
+        Returns
+        -------
+        pathlib.Path
+            写出的配置文件路径。
+        """
         path = Path(path)
         config = self.to_config()
         if path.suffix.lower() in (".yml", ".yaml"):
@@ -176,6 +391,48 @@ class LBM:
         return path
 
     def basic_state(self, *, file=None, source=None, months=None, **settings):
+        """设置试验背景态（对应原版 ``ncepsbs``）。
+
+        二选一：传入已有背景文件 ``file=``，或指定气候资料来源 ``source=``
+        （如 ``"NCEP"`` 自动使用随包自带的 ``python-lbm-data``）。
+
+        Parameters
+        ----------
+        file : str or pathlib.Path, optional
+            已有背景态 Gtool3 文件路径（如 ``"ncepwin.t42l20"``）。
+            不能与 ``source``、``months`` 或 ``**settings`` 同时使用。
+        source : {"NCEP", "ERA40"}, optional
+            气候资料类型。使用 ``"NCEP"`` 时省略 ``cncep``/``calt`` 会自动定位
+            随包配套数据；使用 ``"ERA40"`` 时必须显式传入 ``cecm`` 和 ``calt``。
+        months : sequence of int, optional
+            按日历顺序排列的连续月份（1–12），例如冬季 ``(12, 1, 2)``、
+            夏季 ``(6, 7, 8)``。与 ``kmo``/``navg`` 互斥。
+        **settings
+            其他 ``basic`` 配置字段，常用包括：
+
+            - ``zonal_mean`` (bool, default ``False``): 生成纬向平均背景（等价 ``ozm``）。
+            - ``osw`` (bool, default ``False``): 保留纬向非对称部分。
+            - ``onh`` / ``osh`` (bool, default ``False``): 北/南半球镜像对称背景。
+            - ``ousez`` (bool, default ``True``): 仅 NCEP；由位势高度推算地面气压。
+            - ``smooth_degree`` (int or None, default ``42``): 谱截断阶数 1–42。
+            - ``cbs0`` (str, optional): 输出基本态文件路径，默认 ``<workdir>/basic.gt3``。
+
+        Returns
+        -------
+        LBM
+            当前试验对象，支持链式调用。
+
+        Raises
+        ------
+        ValueError
+            参数组合冲突、``months`` 不连续或 ``ERA40`` 缺少 ``cecm`` 时抛出。
+
+        Examples
+        --------
+        >>> model.basic_state(source="NCEP", months=(12, 1, 2))
+        >>> model.basic_state(source="NCEP", months=(6, 7, 8), zonal_mean=True)
+        >>> model.basic_state(file="ncepwin.t42l20")
+        """
         if file is not None:
             if source is not None or months is not None or settings:
                 conflicts = []
@@ -218,6 +475,43 @@ class LBM:
         return self
 
     def forcing(self, *, file=None, source=None, enabled=True, case=1, **settings):
+        """设置已有强迫文件、σ 层 NetCDF 强迫转换，或原版经典强迫参数。
+
+        理想局地加热优先使用更简洁的 :meth:`heating`；二维加热率优先使用
+        :meth:`real_heating`。
+
+        Parameters
+        ----------
+        file : str or pathlib.Path, optional
+            已有经典强迫 GRD 文件路径。与 ``source`` 或生成字段互斥。
+        source : str, pathlib.Path, xarray.Dataset, or mapping, optional
+            待转换的三维 σ 层定常强迫（含 ``v``/``d``/``t``/``p``）。
+            与 ``file`` 互斥。
+        enabled : bool, default=True
+            是否启用定常强迫。设为 ``False`` 可运行无强迫对照试验。
+        case : int, default=1
+            读取 GRD 强迫文件时的个例编号（从 1 开始）。
+        **settings
+            原版强迫生成字段（如 ``khpr``、``kvpr``、``xcnt``、``ycnt``、``xdil``、
+            ``ydil``、``vamp``、``azmannual``、``otmp``、``out``）或 σ 层转换选项
+            （如 ``sigma_convention="model_formula"``、``unit_policy``）。
+
+        Returns
+        -------
+        LBM
+            当前试验对象。
+
+        Raises
+        ------
+        ValueError
+            参数冲突或启用强迫时既无 ``file`` 也无生成/转换参数时抛出。
+
+        Examples
+        --------
+        >>> model.forcing(file="f.t42.grd", case=1)
+        >>> model.forcing(source="tendencies.nc", sigma_convention="model_formula")
+        >>> model.forcing(enabled=False)
+        """
         if source is not None:
             if file is not None:
                 raise ValueError("forcing(source=...) conflicts with file=")
@@ -246,7 +540,47 @@ class LBM:
 
     def heating(self, *, lon=None, lat=None, radius=None, amplitude=None,
                 sigma_peak=.5, vdil=17, data=None, vertical=None, **settings):
-        """Configure idealized heating or a static pressure-level data field."""
+        """设置理想局地加热/冷却，或传入三维气压层加热场（对应原版 ``mkfrcng``）。
+
+        Parameters
+        ----------
+        lon : float, optional
+            理想热源中心经度（°E）。
+        lat : float, optional
+            理想热源中心纬度（°N，范围 ``[-90, 90]``）。
+        radius : float or tuple of (float, float), optional
+            经纬向半宽（度）。传单个数值表示两方向等宽，或传 ``(经向半宽, 纬向半宽)``。
+        amplitude : float, optional
+            理想加热峰值强度（K/day）。负值表示冷却。
+        sigma_peak : float, default=0.5
+            高斯垂直廓线峰值所在的 σ 层（越小高度越高）。
+        vdil : float, default=17
+            高斯垂直宽度系数；增大 ``vdil`` 会使加热层更窄。
+        data : xarray.DataArray, str, pathlib.Path, or array-like, optional
+            自备三维气压层静态加热资料，维度为 ``(pressure, lat, lon)``。
+            使用时必须同时指定 ``vertical="pressure"``。
+        vertical : {"pressure"}, optional
+            使用 ``data`` 时必须设为 ``"pressure"``；理想热源时省略。
+        **settings
+            额外强迫参数或气压层转换选项。气压层模式默认
+            ``unit_policy="convert"`` 且 ``regrid=True``，地面气压默认取自当前基本态，
+            也可显式传 ``surface_pressure``、``terrain`` 等。
+
+        Returns
+        -------
+        LBM
+            当前试验对象。
+
+        Raises
+        ------
+        ValueError
+            理想加热参数缺失/非法，或气压层参数与理想加热参数混用时抛出。
+
+        Examples
+        --------
+        >>> model.heating(lon=200, lat=10, radius=(30, 15), amplitude=8)
+        >>> model.heating(data=ds["Q"], vertical="pressure")
+        """
         if data is not None:
             if vertical != "pressure":
                 raise ValueError("heating(data=...) requires vertical='pressure'")
@@ -308,7 +642,39 @@ class LBM:
     def real_heating(self, source, *, units=None, lat=None, lon=None,
                      lat_units=None, lon_units=None, lat_dim=None, lon_dim=None,
                      assume_target=False, metadata=None, variable=None, **settings):
-        """Configure a 2-D K/day input; preparation happens in the forcing stage."""
+        """使用二维水平加热率场（K/day）配置强迫。
+
+        Parameters
+        ----------
+        source : numpy.ndarray, xarray.DataArray, str, or pathlib.Path
+            二维加热率数组、带坐标的 ``DataArray`` 或 NetCDF 文件路径。
+        units : str, optional
+            加热率单位（如 ``"K/day"``）；带单位的 ``DataArray`` 可省略。
+        lat, lon : array-like, optional
+            无坐标 NumPy 数组对应的纬度、经度坐标。
+        lat_units, lon_units : str, optional
+            纬度、经度单位。
+        lat_dim, lon_dim : str, optional
+            纬度、经度维度名。
+        assume_target : bool, default=False
+            确认无坐标的二维数组已位于 T42 网格（64×128，北到南、0°E 向东）时设为 ``True``。
+        metadata : dict, optional
+            记录数据来源等附加信息。
+        variable : str, optional
+            ``source`` 为 NetCDF 文件路径时，指定要读取的变量名。
+        **settings
+            垂直廓线等强迫生成字段，如 ``kvpr=2, vcnt=0.5, vdil=17``。
+
+        Returns
+        -------
+        LBM
+            当前试验对象。
+
+        Examples
+        --------
+        >>> model.real_heating("heating.nc", variable="Q")
+        >>> model.real_heating(q_2d, units="K/day", assume_target=True)
+        """
         from .forcing_conversion import serialize_input, serializable_options
 
         conflict = {"khpr", "real_heat", "real_heat_input", "real_heat_provenance"} & set(settings)
@@ -328,12 +694,60 @@ class LBM:
         return self.forcing(khpr=5, real_heat_input=entry, **settings)
 
     def output(self, **settings):
-        """Configure the complete postprocess section using its public fields."""
+        """设置后处理输出选项（对应原版 ``gt2gr`` 阶段）。
+
+        默认输出 20 个标准气压层（``opl=True``）并生成 NetCDF（``netcdf=True``）。
+
+        Parameters
+        ----------
+        **settings
+            ``postprocess`` 配置字段，常用包括：
+
+            - ``opl`` (bool, default ``True``): ``True`` 输出气压层，``False`` 输出原生 σ 层。
+            - ``pressure_levels_hpa`` (list of float, optional): 指定输出气压层（hPa）。
+            - ``netcdf`` (bool, default ``True``): 是否生成 NetCDF 文件。
+            - ``groups`` (list of dict, optional): 一次积分同时输出多组层次（如气压层+σ 层）。
+
+        Returns
+        -------
+        LBM
+            当前试验对象。
+
+        Examples
+        --------
+        >>> model.output(pressure_levels_hpa=[850, 500, 200])
+        >>> model.output(opl=False)
+        """
         self._config.setdefault("postprocess", {}).update(settings)
         return self
 
     def configure(self, **integration_settings):
-        """Set any advanced integrate fields, including dissipation and backend."""
+        """设置积分阶段选项（对应原版 ``tintgr`` / ``SYSIN``）。
+
+        默认配置已对齐原版常用设定：``days=30``、40 分钟常规步长与
+        ``intcal=120`` 自适应调步、标准线性阻尼与四阶水平扩散、``backend="auto"``。
+        仅在需要修改某项时传入对应字段。
+
+        Parameters
+        ----------
+        **integration_settings
+            ``integrate`` 配置字段，常用包括：
+
+            - ``days`` (int, default ``30``): 积分完整天数。
+            - ``time_step`` (dict): 如 ``{"delt": 20, "tunit": "MIN", "intcal": 0}`` 。
+            - ``dissipation`` (dict): 阻尼 (``ddragv``, ``ddragd``, ``ddragt``) 与扩散参数。
+            - ``initial`` (str or None): 初始扰动 GRD 文件路径，默认 ``None`` (零扰动)。
+            - ``scale`` (float, default ``1.0``): 强迫整体倍率。
+            - ``backend`` ({"auto", "python", "cpp"}, default ``"auto"``): 计算后端。
+            - ``threads`` (int or None): C++ 后端线程数。
+            - ``force_end_day`` (float or None): 指定停止施加定常强迫的模型日。
+            - ``checks`` / ``monitor`` (bool, default ``False``): 范围检查 / 峰值风速记录。
+
+        Returns
+        -------
+        LBM
+            当前试验对象。
+        """
         normalized = normalize_config({"integrate": integration_settings}, Path.cwd())
         self._config["integrate"].update(normalized["integrate"])
         return self
@@ -349,6 +763,18 @@ class LBM:
                 "delt": dt_minutes, "tunit": "MIN", "intcal": 0}
 
     def prepare_basic(self, *, resume=False):
+        """单独执行背景态准备阶段并返回背景文件路径。
+
+        Parameters
+        ----------
+        resume : bool, default=False
+            设为 ``True`` 时复用通过校验的已有生成结果。
+
+        Returns
+        -------
+        pathlib.Path
+            背景态 Gtool3 文件路径。
+        """
         if "basic" not in self._config:
             path = existing_stage_input(self._config, "basic")
             if not path.is_file():
@@ -359,6 +785,18 @@ class LBM:
         return Path(section.get("cbs0") or section["cbs"])
 
     def prepare_forcing(self, *, resume=False):
+        """单独执行强迫准备阶段并返回强迫文件路径。
+
+        Parameters
+        ----------
+        resume : bool, default=False
+            设为 ``True`` 时复用通过校验的已有生成结果。
+
+        Returns
+        -------
+        pathlib.Path or None
+            强迫 GRD 文件路径；关闭强迫时返回 ``None``。
+        """
         if "forcing" not in self._config:
             path = existing_stage_input(self._config, "forcing")
             if path is not None and not path.is_file():
@@ -375,13 +813,65 @@ class LBM:
         return Path(section["out"])
 
     def integrate(self, *, days=None, dt_minutes=None, resume=False):
+        """单独执行积分阶段（不含后处理）。
+
+        Parameters
+        ----------
+        days : int, optional
+            积分时长（天）；省略时沿用当前配置（默认 30）。
+        dt_minutes : float, optional
+            若传入，则改为固定时间步长（分钟，等价 ``intcal=0``）。
+            省略时沿用默认 ``intcal=120`` 自适应调步。
+        resume : bool, default=False
+            设为 ``True`` 时从原积分目录检查点继续积分。
+
+        Returns
+        -------
+        Result
+            积分阶段的运行结果对象。
+        """
         self._time(days, dt_minutes)
         config = self.to_config()
         return Result(run_experiment(config, "integrate", resume=resume))
 
     def postprocess(self, *, resume=False):
+        """单独执行后处理阶段，将积分输出转换为 GRD 与 NetCDF。
+
+        Parameters
+        ----------
+        resume : bool, default=False
+            设为 ``True`` 时复用通过校验的已有结果。
+
+        Returns
+        -------
+        Result
+            后处理阶段的结果对象。
+        """
         return Result(run_experiment(self.to_config(), "postprocess", resume=resume))
 
     def run(self, *, days=None, dt_minutes=None, resume=False):
+        """一键执行完整试验：背景态 → 强迫 → 积分 → 后处理。
+
+        Parameters
+        ----------
+        days : int, optional
+            积分时长（天）；省略时沿用当前配置（默认 30）。
+            已设置 ``end_date`` 时不能同时指定 ``days``。
+        dt_minutes : float, optional
+            若传入，则改为固定时间步长（分钟，等价 ``intcal=0``）。
+            省略时沿用默认 ``intcal=120`` 自适应调步。
+        resume : bool, default=False
+            设为 ``True`` 时从原工作目录的检查点续跑。
+
+        Returns
+        -------
+        Result
+            包含运行记录与输出访问方法的结果对象。
+
+        Examples
+        --------
+        >>> result = model.run(days=1)
+        >>> ds = result.to_xarray()
+        """
         self._time(days, dt_minutes)
         return Result(run_experiment(self.to_config(), "run", resume=resume))

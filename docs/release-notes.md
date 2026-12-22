@@ -21,10 +21,10 @@
 ### 已知限制与边界
 
 - 当前只覆盖 **T42L20 CLASSIC 干动力** 配置；湿动力、其他水平/垂直分辨率、非 CLASSIC 强迫布局作为积分核心、GPU 后端与严格线性模式不在 0.1.0 范围。
-- 真实 ERA5 数据接口扩展/试验暂缓；真实观测压力层加热的长期物理适用性需要针对具体数据、样本期和时段单独验证，版本本身不宣称已验证任何观测产品。
+- 真实 ERA5 数据接口扩展暂缓。使用真实观测气压层加热数据时，需针对具体资料、样本期和时段单独验证其物理合理性。
 - 原版 Fortran 的参数、程序与输出排版没有被逐一复刻：部分参数为固定默认/暂缓/未开放；原版可执行文件（`ncepsbs`、`mkfrcng`、`tintgr` 等）没有同名替代。操作步骤见[从原版 LBM 到 python-lbm](tutorials/from-zero-lbm.md)，字段对应关系见[原版字段映射](reference/original-workflow.md)，支持范围见[已知限制](science/known-limitations.md)。
 - 预构建 wheel 为 Windows x86-64（CPython 3.9–3.12）；仅支持上述 Windows 环境，请使用匹配 Python 标签的 wheel。wheel 不包含测试、工具、示例配置或历史输入/输出数据。
-- 安装后 `python -m python_lbm.verify` 不是可用入口（依赖源码树上层的 `CHECKSUMS.md5` 与历史夹具）；它只在源码树开发验证中使用。现代 NetCDF 是 `python_lbm` 的读写/交换接口，不宣称是原版工具的原生格式。
+- 安装后 `python -m python_lbm.verify` 无法运行（它依赖源码树上层的 `CHECKSUMS.md5` 与历史基准文件），仅用于开发验证。NetCDF 只作为 `python_lbm` 的读写和数据分析格式，并非原版 Fortran LBM 的原生格式。
 - 需要具体历史参考/回归证据的场景请以仓库的验证记录为准；发布包本身不携带这些报告与大型数据。
 
 ### 升级与兼容性

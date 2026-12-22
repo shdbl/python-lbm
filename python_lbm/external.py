@@ -17,6 +17,21 @@ def export(folder, sources, *, opl=True, fact=None, filename="result.grd", basic
            pressure_boundary=None, pressure_bcrit=None,
            pressure_coordinate_name=None, calendar=None, perpet=None,
            prefer_snapshot=False):
+    """将外部 Gtool 历史流文件导出为经典 GRD 结果文件。
+
+    Parameters
+    ----------
+    folder : str or pathlib.Path
+        输出目录。
+    sources : sequence of str or pathlib.Path
+        外部 Gtool 历史流文件路径列表。
+    opl : bool, default=True
+        ``True`` 插值到气压层；``False`` 保留原生 σ 层。
+    filename : str, default="result.grd"
+        输出 GRD 文件名。
+    basic_state : str or pathlib.Path, optional
+        气压层插值所需的基本态文件路径。
+    """
     from .calendar_policy import policy_from_integration
     policy = policy_from_integration({"calendar": calendar, "perpet": perpet})
     if pressure_interpolation is not None and pressure_interpolation not in ("linear", "spline"):

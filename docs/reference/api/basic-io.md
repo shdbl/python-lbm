@@ -21,7 +21,9 @@ convert_basic(source, "winter-background.nc", output_format="netcdf")
    :undoc-members:
 ```
 
-## 保存生成器返回的背景态
+## 进阶：保存底层生成器返回的背景态（内部辅助）
+
+> 常规 `BasicState` 对象请使用上面的 `write_basic_gtool` 或 `write_basic_netcdf`；`python_lbm.make_basic.save` 属于内部保存辅助函数。
 
 ~~~{eval-rst}
 .. autofunction:: python_lbm.make_basic.save

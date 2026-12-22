@@ -249,6 +249,28 @@ def export(folder, days=30, *, opl=True, fact=None, filename="result.grd",
            pressure_levels_hpa=None, pressure_interpolation=None,
            pressure_boundary=None, pressure_bcrit=None,
            pressure_coordinate_name=None):
+    """将积分目录中的逐日状态转换为气压层或 σ 层 GRD 结果文件。
+
+    Parameters
+    ----------
+    folder : str or pathlib.Path
+        包含 ``dayNN.npz`` 的积分输出目录。
+    days : int, default=30
+        导出的天数。
+    opl : bool, default=True
+        ``True`` 插值到气压层；``False`` 保留原生 σ 层。
+    filename : str, default="result.grd"
+        输出 GRD 文件名。
+    pressure_levels_hpa : list of float, optional
+        自定义输出气压层列表 (hPa)。
+    pressure_interpolation : {"linear", "spline"}, optional
+        垂直插值方式。
+
+    Returns
+    -------
+    pathlib.Path
+        写出的 GRD 文件路径。
+    """
     if pressure_interpolation is not None and pressure_interpolation not in ("linear", "spline"):
         raise ValueError("pressure interpolation must be 'linear' or 'spline'")
     boundary = _pressure_boundary(pressure_boundary if pressure_boundary is not None else "gt2gr")

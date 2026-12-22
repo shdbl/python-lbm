@@ -23,13 +23,20 @@ _TIME_UNITS = ("SEC", "MIN", "HOUR", "DAY", "MON", "YEAR")
 
 
 def policy_from_integration(section):
-    """Return the effective policy when integrate.calendar/perpet is in use.
+    """根据 ``integrate`` 配置段返回生效的日历策略对象。
 
-    Existing configurations that omit both keys keep the legacy proleptic
-    Gregorian path.  An explicit ``calendar`` mapping (even ``{}``) or a
-    non-null ``perpet`` activates the original NMCALN/NMTIME defaults.
-    Non-standard clock factors are intentionally rejected by model workflows
-    until every 86400-second consumer is audited.
+    当 ``calendar`` 与 ``perpet`` 均省略时返回 ``None`` (沿用常规公历路径)；
+    显式给出其中任一字段时激活原版 ``NMCALN`` / ``NMTIME.PERPET`` 日历策略。
+
+    Parameters
+    ----------
+    section : dict
+        ``integrate`` 配置字典。
+
+    Returns
+    -------
+    CalendarPolicy or None
+        生效的日历策略对象，或 ``None`` 。
     """
     if not isinstance(section, dict):
         raise ValueError("integrate section must be an object")

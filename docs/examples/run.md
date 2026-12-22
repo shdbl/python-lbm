@@ -58,6 +58,8 @@ model.configure(time_step={"delt": 20, "tunit": "MIN", "intcal": 0})
 
 数组按模式层从低（近地面）到高（模式顶）共 20 个元素，单位为天：
 
+![20 层数组排列方向与默认线性阻尼廓线](../_static/damping-profile.svg)
+
 ```python
 damping = [1, 1, 1, 5, 15] + [30] * 13 + [1, 1]
 model.configure(dissipation={

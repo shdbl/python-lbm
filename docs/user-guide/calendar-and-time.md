@@ -12,7 +12,9 @@ model.configure(days=5, time_step={"delt": 40, "tunit": "MIN", "intcal": 120})
 
 `delt` 和 `tunit` 指定常规积分步长。`intcal` 控制自动步长检查间隔。若需要固定步长，应显式设为 `0`。默认的 `intcal` 非零，会按间隔检查并调整步长。
 
-也可以用 `start_date`、`end_date` 或 `duration` 描述时间跨度，但它们必须与 `days` 所表达的跨度一致。工作流要求正的完整模型日跨度。冲突配置会在运行前被拒绝。
+![自适应时间步长（intcal=120）与固定步长（intcal=0）对比示意图](../_static/adaptive-timestep.svg)
+
+也可以用 `start_date`、`end_date` 或 `duration` 指定时间跨度，但积分时长必须是正整数天，且与 `days` 保持一致；如果两者冲突，运行前会直接报错。
 
 ## 默认日期路径
 

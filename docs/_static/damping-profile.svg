@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 310" role="img" aria-label="20层数组方向与默认线性阻尼廓线">
+  <style>
+    .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .hdr { font: 700 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .sub { font: 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .axis { stroke: #475569; stroke-width: 1.4; fill: none; }
+    .bar-strong { fill: #dc2626; opacity: 0.85; }
+    .bar-mid { fill: #f59e0b; opacity: 0.85; }
+    .bar-weak { fill: #00675f; opacity: 0.72; }
+    .lbl { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0f172a; }
+    .lbl-s { font: 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .tag-r { font: 700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #b91c1c; }
+    .tag-g { font: 700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #00675f; }
+    @media (prefers-color-scheme: dark) {
+      .panel { fill: #1e293b; stroke: #475569; }
+      .hdr { fill: #f1f5f9; }
+      .sub { fill: #cbd5e1; }
+      .axis { stroke: #94a3b8; }
+      .lbl { fill: #e2e8f0; }
+      .lbl-s { fill: #cbd5e1; }
+      .tag-r { fill: #fca5a5; }
+      .tag-g { fill: #5eead4; }
+    }
+  </style>
+
+  <rect class="panel" x="18" y="16" width="884" height="278" rx="10"/>
+  <text class="hdr" x="460" y="45" text-anchor="middle">20 层数组排列方向与默认阻尼时间（ddragv / ddragd / ddragt）</text>
+  <text class="sub" x="460" y="65" text-anchor="middle">数组下标 0 = 近地面 → 下标 19 = 模式顶 · 所有 20 层参数（阻尼、扩散、azmannual）均按此顺序</text>
+
+  <!-- Axes -->
+  <line class="axis" x1="88" y1="228" x2="852" y2="228"/>
+  <line class="axis" x1="88" y1="98" x2="88" y2="228"/>
+
+  <!-- Horizontal dashed guides for 1d, 15d, 30d -->
+  <line x1="88" y1="114" x2="852" y2="114" stroke="#cbd5e1" stroke-dasharray="4,3"/>
+  <line x1="88" y1="171" x2="852" y2="171" stroke="#cbd5e1" stroke-dasharray="4,3"/>
+  <text class="lbl-s" x="78" y="118" text-anchor="end">30 天</text>
+  <text class="lbl-s" x="78" y="175" text-anchor="end">15 天</text>
+  <text class="lbl-s" x="78" y="228" text-anchor="end">1 天</text>
+
+  <!-- 20 bars: x starts at 104, step=36, width=28; heights: 1d->10, 5d->26, 15d->57, 30d->114 (bottom y=228) -->
+  <!-- 0, 1, 2: 1d -->
+  <rect class="bar-strong" x="104" y="218" width="28" height="10" rx="2"/>
+  <rect class="bar-strong" x="140" y="218" width="28" height="10" rx="2"/>
+  <rect class="bar-strong" x="176" y="218" width="28" height="10" rx="2"/>
+  <!-- 3: 5d -->
+  <rect class="bar-mid" x="212" y="202" width="28" height="26" rx="2"/>
+  <!-- 4: 15d -->
+  <rect class="bar-mid" x="248" y="171" width="28" height="57" rx="2"/>
+  <!-- 5..17: 30d (13 bars) -->
+  <rect class="bar-weak" x="284" y="114" width="28" height="114" rx="2"/>
+  <rect class="bar-weak" x="320" y="114" width="28" height="114" rx="2"/>
+  <rect class="bar-weak" x="356" y="114" width="28" height="114" rx="2"/>
+  <rect class="bar-weak" x="392" y="114" width="28" height="114" rx="2"/>
+  <rect class="bar-weak" x="428" y="114" width="28" height="114" rx="2"/>
+  <rect class="bar-weak" x="464" y="114" width="28" height="114" rx="2"/>
+  <rect class="bar-weak" x="500" y="114" width="28" height="114" rx="2"/>
+  <rect class="bar-weak" x="536" y="114" width="28" height="114" rx="2"/>
+  <rect class="bar-weak" x="572" y="114" width="28" height="114" rx="2"/>
+  <rect class="bar-weak" x="608" y="114" width="28" height="114" rx="2"/>
+  <rect class="bar-weak" x="644" y="114" width="28" height="114" rx="2"/>
+  <rect class="bar-weak" x="680" y="114" width="28" height="114" rx="2"/>
+  <rect class="bar-weak" x="716" y="114" width="28" height="114" rx="2"/>
+  <!-- 18, 19: 1d -->
+  <rect class="bar-strong" x="752" y="218" width="28" height="10" rx="2"/>
+  <rect class="bar-strong" x="788" y="218" width="28" height="10" rx="2"/>
+
+  <!-- Zone annotations -->
+  <text class="tag-r" x="154" y="194" text-anchor="middle">边界层强阻尼</text>
+  <text class="tag-r" x="154" y="208" text-anchor="middle">[1, 1, 1]</text>
+  <text class="tag-g" x="514" y="102" text-anchor="middle">自由大气弱阻尼：30 天 × 13 层</text>
+  <text class="tag-r" x="784" y="194" text-anchor="middle">顶层海绵层</text>
+  <text class="tag-r" x="784" y="208" text-anchor="middle">[1, 1]</text>
+
+  <!-- X-axis index labels -->
+  <text class="lbl" x="118" y="246" text-anchor="middle">0</text>
+  <text class="lbl" x="190" y="246" text-anchor="middle">2</text>
+  <text class="lbl" x="226" y="246" text-anchor="middle">3</text>
+  <text class="lbl" x="262" y="246" text-anchor="middle">4</text>
+  <text class="lbl" x="298" y="246" text-anchor="middle">5</text>
+  <text class="lbl" x="514" y="246" text-anchor="middle">... 中间层 ...</text>
+  <text class="lbl" x="730" y="246" text-anchor="middle">17</text>
+  <text class="lbl" x="766" y="246" text-anchor="middle">18</text>
+  <text class="lbl" x="802" y="246" text-anchor="middle">19</text>
+
+  <text class="lbl-s" x="118" y="268" text-anchor="middle">近地面 (σ≈0.99)</text>
+  <text class="lbl-s" x="460" y="268" text-anchor="middle">阻尼时间越短，阻尼越强（设为 ≤ 0 表示关闭该层阻尼）</text>
+  <text class="lbl-s" x="802" y="268" text-anchor="middle">模式顶 (σ≈0.01)</text>
+</svg>

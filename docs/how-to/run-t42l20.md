@@ -87,7 +87,7 @@ max_workers: 2
 python -m python_lbm.batch experiments/batch.yaml
 ```
 
-`max_workers` 控制同时运行的作业数。可选的 `memory_limit_bytes` 和 `memory_per_job_bytes` 供调度器估算并发占用，不构成操作系统内存上限。批处理命令、字段和退出码见[命令行参考](../reference/cli.md)。
+`max_workers` 控制同时运行的作业数。可选的 `memory_limit_bytes` 和 `memory_per_job_bytes` 仅用于估算并发数量，不会硬性限制进程内存。批处理命令、字段和退出码见[命令行参考](../reference/cli.md)。
 
 ## 查看批处理结果
 
@@ -115,7 +115,7 @@ for job in report["jobs"]:
 schema_version  basic  forcing  integrate  postprocess  redistribute
 ```
 
-`schema_version` 省略时为 1；显式给出时必须为整数 1。未知的顶层段、段内字段、非布尔布尔值、非有限数、重复的 JSON 键或非字符串 YAML 键都会被拒绝。YAML 使用安全加载器，未加引号的时间戳按字符串处理，不转换为日期对象。YAML 支持需要安装 PyYAML。
+`schema_version` 省略时为 1；显式给出时必须为整数 1。遇到未知段/字段、类型不符、非有限数、重复的 JSON 键或非字符串 YAML 键时，程序会直接报错。YAML 使用安全加载器，未加引号的时间戳按字符串处理。使用 YAML 需要安装 PyYAML。
 
 相对路径按配置文件所在目录解析；Python API 直接传映射时按当前工作目录解析，或用 `base_dir` 指定。路径解析、配置校验和 JSON Schema 约束在创建任何输出目录或文件前完成。校验错误的字段路径形如 `integrate.time_step.delt`，并带有 RFC 6901 JSON Pointer。结构约束见 `python_lbm/experiment.schema.json`；跨字段规则见 [参数参考](../reference/parameters.md)。
 

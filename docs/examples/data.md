@@ -84,6 +84,8 @@ east = -2 * np.exp(-((lon - 210) / 20)**2 - (lat / 12)**2)
 model.real_heating(west + east, units="K/day", assume_target=True)
 ```
 
+![叠加后的二维加热-冷却偶极子强迫分布（含海岸线）](../_static/example-forcing-dipole.png)
+
 ---
 
 ## 三维气压层加热资料

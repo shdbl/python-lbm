@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 265" role="img" aria-label="自适应时间步长与固定步长对比示意图">
+  <style>
+    .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .hdr { font: 700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+    .sub { font: 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #475569; }
+    .track { stroke: #94a3b8; stroke-width: 1.6; fill: none; }
+    .step-init { fill: #0ea5e9; opacity: 0.85; }
+    .step-norm { fill: #00675f; opacity: 0.82; }
+    .step-cut { fill: #f59e0b; opacity: 0.9; }
+    .step-bad { fill: #dc2626; opacity: 0.85; }
+    .chk { stroke: #0f766e; stroke-width: 1.6; stroke-dasharray: 4,3; }
+    .lbl { font: 600 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #00675f; }
+    .lbl-s { font: 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #334155; }
+    .warn { font: 700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; fill: #b91c1c; }
+    @media (prefers-color-scheme: dark) {
+      .panel { fill: #1e293b; stroke: #475569; }
+      .hdr { fill: #f1f5f9; }
+      .sub { fill: #cbd5e1; }
+      .lbl { fill: #5eead4; }
+      .lbl-s { fill: #cbd5e1; }
+      .warn { fill: #fca5a5; }
+    }
+  </style>
+
+  <!-- Track 1: Default adaptive -->
+  <rect class="panel" x="18" y="16" width="884" height="114" rx="10"/>
+  <text class="hdr" x="38" y="42">默认模式：自适应调步（delt=40 MIN, inistp=2, intcal=120）</text>
+  <text class="sub" x="880" y="42" text-anchor="end">稳定 · 推荐日常使用</text>
+
+  <!-- Baseline -->
+  <line class="track" x1="48" y1="84" x2="872" y2="84"/>
+  <!-- inistp=2 half steps -->
+  <rect class="step-init" x="50" y="64" width="38" height="20" rx="3"/>
+  <rect class="step-init" x="92" y="64" width="38" height="20" rx="3"/>
+  <!-- regular 40 min steps -->
+  <rect class="step-norm" x="136" y="64" width="76" height="20" rx="3"/>
+  <rect class="step-norm" x="216" y="64" width="76" height="20" rx="3"/>
+  <rect class="step-norm" x="296" y="64" width="76" height="20" rx="3"/>
+  <!-- check marker 1 -->
+  <line class="chk" x1="378" y1="54" x2="378" y2="108"/>
+  <!-- wind increases -> automatically smaller steps -->
+  <rect class="step-cut" x="386" y="64" width="46" height="20" rx="3"/>
+  <rect class="step-cut" x="436" y="64" width="46" height="20" rx="3"/>
+  <rect class="step-cut" x="486" y="64" width="46" height="20" rx="3"/>
+  <rect class="step-cut" x="536" y="64" width="46" height="20" rx="3"/>
+  <!-- check marker 2 -->
+  <line class="chk" x1="590" y1="54" x2="590" y2="108"/>
+  <!-- steady again -->
+  <rect class="step-norm" x="598" y="64" width="76" height="20" rx="3"/>
+  <rect class="step-norm" x="678" y="64" width="76" height="20" rx="3"/>
+  <rect class="step-norm" x="758" y="64" width="76" height="20" rx="3"/>
+
+  <text class="lbl-s" x="90" y="106" text-anchor="middle">启动折半 (inistp=2)</text>
+  <text class="lbl-s" x="254" y="106" text-anchor="middle">常规 40 分钟</text>
+  <text class="lbl" x="378" y="120" text-anchor="middle">intcal 检查</text>
+  <text class="lbl-s" x="484" y="106" text-anchor="middle">风速增大 → 自动缩步</text>
+  <text class="lbl" x="590" y="120" text-anchor="middle">intcal 检查</text>
+  <text class="lbl-s" x="716" y="106" text-anchor="middle">稳定后恢复步长</text>
+
+  <!-- Track 2: Fixed step -->
+  <rect class="panel" x="18" y="144" width="884" height="104" rx="10"/>
+  <text class="hdr" x="38" y="170">固定步长（显式设置 intcal=0）</text>
+  <text class="sub" x="880" y="170" text-anchor="end">仅在对照试验时手动开启</text>
+
+  <line class="track" x1="48" y1="212" x2="872" y2="212"/>
+  <rect class="step-norm" x="50" y="192" width="76" height="20" rx="3"/>
+  <rect class="step-norm" x="130" y="192" width="76" height="20" rx="3"/>
+  <rect class="step-norm" x="210" y="192" width="76" height="20" rx="3"/>
+  <rect class="step-norm" x="290" y="192" width="76" height="20" rx="3"/>
+  <rect class="step-bad" x="370" y="192" width="76" height="20" rx="3"/>
+  <rect class="step-bad" x="450" y="192" width="76" height="20" rx="3"/>
+  <rect class="step-bad" x="530" y="192" width="76" height="20" rx="3"/>
+
+  <text class="lbl-s" x="208" y="232" text-anchor="middle">始终按固定步长推进，不做风速检查</text>
+  <text class="warn" x="590" y="232" text-anchor="middle">⚠ 步长过大且风速增强时可能数值发散 (NaN)</text>
+</svg>
