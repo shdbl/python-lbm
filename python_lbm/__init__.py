@@ -1,6 +1,6 @@
 """python-lbm: T42L20 干线性斜压模式（基于 Watanabe & Kimoto, 2000 框架的独立实现）。"""
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = ["BasicCoordinates", "BasicState", "BasicStateError", "Dissipation",
            "Experiment", "GridError", "LBM", "Result", "TARGET_LAT",

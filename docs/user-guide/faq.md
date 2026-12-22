@@ -6,7 +6,7 @@
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
-| `No matching distribution found` | Python 版本不在 3.9–3.12 范围、不是 64 位，或平台不是 Windows | 检查 `python --version` 与位数；0.1.0 仅预构建 Windows x86-64 wheel，Linux / macOS 暂未官方支持。 |
+| `No matching distribution found` | Python 版本不在 3.9–3.12 范围、不是 64 位，或平台不是 Windows | 检查 `python --version` 与位数；0.1.1 仅预构建 Windows x86-64 wheel，Linux / macOS 暂未官方支持。 |
 | `ModuleNotFoundError: No module named 'python_lbm'` | 运行脚本/Jupyter 所用的解释器与 `pip install` 的环境不一致 | 运行 `python -m pip show python-lbm` 核对路径，Jupyter 请确认并重启内核。 |
 | `ModuleNotFoundError: No module named 'matplotlib'` | `matplotlib` 是可选绘图依赖，不会随 `python-lbm` 自动安装 | 执行 `python -m pip install matplotlib`。 |
 | `HAS_NATIVE: False` | 当前 CPU 不支持 AVX2/FMA3，或原生扩展无法加载 | 查看 `python -m python_lbm native check` 输出的 `Import error`；`auto` 后端会自动回退到 Python 运行。 |

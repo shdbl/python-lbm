@@ -7,7 +7,7 @@ if errorlevel 1 (
     goto :failed
 )
 for /f %%V in ('python -c "import sys;print(str(sys.version_info.major)+str(sys.version_info.minor))"') do set "TAG=cp%%V"
-python -m pip install --find-links . "python-lbm==0.1.0" "python-lbm-data==0.1.0" || goto :failed
+python -m pip install --find-links . "python-lbm==0.1.1" "python-lbm-data==0.1.1" || goto :failed
 python -m python_lbm native check || goto :failed
 python -m python_lbm data verify || goto :failed
 popd

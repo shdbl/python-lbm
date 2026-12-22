@@ -18,7 +18,7 @@ for filename in ("LICENSE", "THIRD_PARTY_NOTICES.txt"):
     copy2(root / filename, out)
     files.append(Path(filename))
 for tag in ("cp39", "cp310", "cp311", "cp312"):
-    name = Path(f"python_lbm-0.1.0-{tag}-{tag}-win_amd64.whl")
+    name = Path(f"python_lbm-0.1.1-{tag}-{tag}-win_amd64.whl")
     source = root / "dist" / "python_lbm" / name
     with ZipFile(source) as wheel:
         members = wheel.namelist()
@@ -27,11 +27,11 @@ for tag in ("cp39", "cp310", "cp311", "cp312"):
         assert "python_lbm/experiment.schema.json" in members
         assert any(x.endswith("/LICENSE") for x in members)
         assert any(x.endswith("THIRD_PARTY_NOTICES.txt") for x in members)
-        assert all(x.startswith(("python_lbm/", "python_lbm-0.1.0.dist-info/")) for x in members)
+        assert all(x.startswith(("python_lbm/", "python_lbm-0.1.1.dist-info/")) for x in members)
         assert not any(x.endswith((".grd", ".nc", ".mat", ".pyc")) for x in members)
     copy2(source, out)
     files.append(name)
-data_wheel = Path("python_lbm_data-0.1.0-py3-none-any.whl")
+data_wheel = Path("python_lbm_data-0.1.1-py3-none-any.whl")
 data_wheel_source = root / "dist" / "python_lbm" / data_wheel
 with ZipFile(data_wheel_source) as wheel:
     members = wheel.namelist()
@@ -41,7 +41,7 @@ with ZipFile(data_wheel_source) as wheel:
     for item in ("ncep.clim.y58-97.t42.grd", "ncep.clim.y58-97.ps.t42.grd", "grz.t42",
                  "provenance.json", "comparison.json", "README.md"):
         assert f"python_lbm_data/data/{item}" in members
-    assert all(x.startswith(("python_lbm_data/", "python_lbm_data-0.1.0.dist-info/")) for x in members)
+    assert all(x.startswith(("python_lbm_data/", "python_lbm_data-0.1.1.dist-info/")) for x in members)
 copy2(data_wheel_source, out)
 files.append(data_wheel)
 # The bundled climatology is independently generated from public NOAA data.
@@ -92,7 +92,7 @@ files.extend(sorted(p.relative_to(out) for p in manual.rglob("*")
 (out / "SHA256SUMS.txt").write_text("".join(
     f"{sha256((out / name).read_bytes()).hexdigest()}  {name.as_posix()}\n"
     for name in files), encoding="utf8")
-archive = out.parent / "python-lbm-0.1.0-Windows-x64.zip"
+archive = out.parent / "python-lbm-0.1.1-Windows-x64.zip"
 with ZipFile(archive, "w", ZIP_DEFLATED) as target:
     for name in files + [Path("SHA256SUMS.txt")]:
         target.write(out / name, "python-lbm-Windows/" + name.as_posix())

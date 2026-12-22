@@ -19,8 +19,8 @@ if str(_REPO_ROOT) not in sys.path:
 project = "python-lbm"
 copyright = "2026, python_lbm contributors"
 author = "python-lbm contributors"
-version = "0.1.0"
-release = "0.1.0"
+version = "0.1.1"
+release = "0.1.1"
 language = "zh_CN"
 
 # Compatibility workaround for the installed toolchain:
@@ -112,7 +112,7 @@ exclude_patterns = [
 templates_path = ["_templates"]
 
 html_theme = "pydata_sphinx_theme"
-html_title = "python-lbm 0.1.0 文档"
+html_title = "python-lbm 0.1.1 文档"
 html_short_title = "python-lbm"
 html_static_path = ["_static"]
 html_css_files = ["css/docs.css"]

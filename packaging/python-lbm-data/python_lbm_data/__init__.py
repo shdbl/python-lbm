@@ -5,7 +5,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 DATA_FILES = (
     "ncep.clim.y58-97.t42.grd",

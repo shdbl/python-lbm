@@ -2043,7 +2043,7 @@ public:
 
 NB_MODULE(_core, m) {
     m.doc() = "python-lbm (python_lbm) C++ native acceleration kernel (nanobind + pocketfft)";
-    m.attr("__version__") = "0.1.0";
+    m.attr("__version__") = "0.1.1";
 #ifdef __clang__
     m.attr("compiler") = "clang " __clang_version__;
 #elif defined(__GNUC__)

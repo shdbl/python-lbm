@@ -2,6 +2,17 @@
 
 本文件记录 python-lbm 的重要变更。
 
+## 0.1.1
+
+兼容性与可用性修复版本。
+
+- 顶层导出 `TimeStep` 与 `Dissipation`，可直接传入 `model.configure(...)`，并新增 `.to_dict()`。
+- 统一 dataclass 对象与字典写法的配置归一化，避免二者生成不同的 canonical 配置与续跑哈希。
+- 为 `LBM` 和 `Result` 增加 `__repr__`；`print(model)` 现在会显示相对默认值发生变化的阻尼/扩散字段。
+- 改进积分运行时的逐日进度输出格式。
+- 增强 `__repr__` 对未校验配置或缺失输出元数据的容错。
+- 同步更新用户手册和 API 文档。
+
 ## 0.1.0
 
 首个公开发布版本（Windows x86-64，CPython 3.9–3.12）。

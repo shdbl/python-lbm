@@ -4,7 +4,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "python-lbm"
-version = "0.1.0"
+version = "0.1.1"
 description = "python-lbm (Watanabe & Kimoto 2000) T42L20 Linear Baroclinic Model"
 readme = "PACKAGE.md"
 license = "MIT"
@@ -29,7 +29,7 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Atmospheric Science",
 ]
 dependencies = [
-    "python-lbm-data==0.1.0",
+    "python-lbm-data==0.1.1",
     "numpy>=1.24",
     "cftime>=1.6",
     "scipy>=1.10",

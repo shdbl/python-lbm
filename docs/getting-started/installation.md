@@ -1,6 +1,6 @@
 # Windows 安装
 
-python-lbm 支持 64 位 Windows 的 CPython 3.9–3.12，可通过 PyPI 联网安装，也可使用 Windows ZIP 发行包安装。缺少的依赖会从软件源下载，无需自行编译。**当前 0.1.0 版本仅预构建 Windows x86-64 wheel，Linux / macOS 暂未官方支持或验证**（源码包虽含 C++ 源代码，但跨平台编译未列入本版本验证范围）。
+python-lbm 支持 64 位 Windows 的 CPython 3.9–3.12，可通过 PyPI 联网安装，也可使用 Windows ZIP 发行包安装。缺少的依赖会从软件源下载，无需自行编译。**当前 0.1.1 版本仅预构建 Windows x86-64 wheel，Linux / macOS 暂未官方支持或验证**（源码包虽含 C++ 源代码，但跨平台编译未列入本版本验证范围）。
 
 ## 从 PyPI 安装
 
@@ -17,16 +17,16 @@ python -c "import python_lbm as lbm, xarray; print(lbm.__version__, lbm.TARGET_L
 python -m python_lbm data verify
 ```
 
-看到 **`0.1.0 64 128`** 且三份配套数据校验通过，说明可以导入 python-lbm、xarray 与 `python-lbm-data`，网格有 64 个纬度、128 个经度。检查无需启动积分。
+看到 **`0.1.1 64 128`** 且三份配套数据校验通过，说明可以导入 python-lbm、xarray 与 `python-lbm-data`，网格有 64 个纬度、128 个经度。检查无需启动积分。
 
 安装 `python-lbm` 会自动同时安装纯数据包 `python-lbm-data`（内含自制 NCEP 气候态、地面气压和地形资料）以及 `xarray`、`netCDF4` 等常用依赖。在任意工作目录都可直接使用 `model.basic_state(source="NCEP", months=(12, 1, 2))`；详细来源、校验与重建方法见[配套数据与分发说明](data-distribution.md)和[与原版的误差对比](../science/bundled-data.md)。
 
 ## 从 Windows ZIP 离线安装
 
-使用本地发行包时，获取 `python-lbm-0.1.0-Windows-x64.zip`，右键选择“全部解压”，打开解压后的 `python-lbm-Windows/` 文件夹，在能看到 `.whl` 文件的这一层打开 PowerShell。先运行下面的安装命令，再执行上一节的后两行检查命令：
+使用本地发行包时，获取 `python-lbm-0.1.1-Windows-x64.zip`，右键选择“全部解压”，打开解压后的 `python-lbm-Windows/` 文件夹，在能看到 `.whl` 文件的这一层打开 PowerShell。先运行下面的安装命令，再执行上一节的后两行检查命令：
 
 ```powershell
-python -m pip install --find-links . python-lbm==0.1.0
+python -m pip install --find-links . python-lbm==0.1.1
 ```
 
 解压后的 `python-lbm-Windows/` 根目录包含 `install.cmd`、`python_lbm` 与 `python_lbm_data` wheel、`examples/` 示例脚本、`quickstart.py`、`replay.py`、配套 `data/`、`manual/index.html` 本地文档与 `SHA256SUMS.txt`；直接运行 `.\install.cmd` 也可完成安装，两种方式任选一种即可。安装会自动包含纯数据包 `python-lbm-data`。在该目录中可直接运行 `python examples/winter.py` 生成冬季背景并做加热试验；若已有自己的基本态和强迫文件，把脚本中的 `model.basic_state(...)`、`model.forcing(...)` 路径换掉即可。
@@ -57,19 +57,19 @@ python -m pip install --find-links . python-lbm==0.1.0
 如果能导入 python-lbm，但找不到 `sigma_forcing` 或 `pressure_heating`，请只更新 python-lbm 包，保留当前环境已经安装的依赖。联网时运行：
 
 ```powershell
-python -m pip install --force-reinstall --no-deps python-lbm==0.1.0
+python -m pip install --force-reinstall --no-deps python-lbm==0.1.1
 ```
 
 在本地 ZIP 解压目录中运行时，把这一行改为：
 
 ```powershell
-python -m pip install --no-index --find-links . --force-reinstall --no-deps python-lbm==0.1.0
+python -m pip install --no-index --find-links . --force-reinstall --no-deps python-lbm==0.1.1
 ```
 
 如需完全离线安装（前提是目标环境已具备 `numpy`、`cftime`、`scipy`、`netCDF4`、`PyYAML`、`xarray`、`psutil`、`pint` 等全部依赖；本地目录含 `python_lbm` 与 `python_lbm_data` 两个 wheel）：
 
 ```powershell
-python -m pip install --no-index --find-links . python-lbm==0.1.0 python-lbm-data==0.1.0
+python -m pip install --no-index --find-links . python-lbm==0.1.1 python-lbm-data==0.1.1
 ```
 
 使用 Jupyter 时，更新后请重启内核。
@@ -85,6 +85,6 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m python_lbm native check
 ```
 
-使用本地 ZIP 发行包时，可在解压目录将第二行改为 `.\.venv\Scripts\python.exe -m pip install --find-links . python-lbm==0.1.0`。
+使用本地 ZIP 发行包时，可在解压目录将第二行改为 `.\.venv\Scripts\python.exe -m pip install --find-links . python-lbm==0.1.1`。
 
 本手册后文的 `python` 均指安装 python-lbm 的解释器。可用 `python -c "import python_lbm as a; print(a.__version__, a.__file__)"` 确认版本和位置，避免在源码目录中误加载本地文件。

@@ -6,7 +6,7 @@
 
 ## 配套数据包与安装方式
 
-自制的 NCEP 气候态、地面气压与地形通过独立的纯数据包 `python-lbm-data` 分发，并作为 `python-lbm` 的默认依赖在 `pip install python-lbm` 时自动安装。Windows ZIP 发行包同样内附 `python_lbm_data-0.1.0-py3-none-any.whl` 以及解压目录 `data/` 下的镜像副本。
+自制的 NCEP 气候态、地面气压与地形通过独立的纯数据包 `python-lbm-data` 分发，并作为 `python-lbm` 的默认依赖在 `pip install python-lbm` 时自动安装。Windows ZIP 发行包同样内附 `python_lbm_data-0.1.1-py3-none-any.whl` 以及解压目录 `data/` 下的镜像副本。
 
 - 在任意工作目录下都可以直接调用 `model.basic_state(source="NCEP", months=(12, 1, 2))` 使用配套数据，无需手动拼接 `data/` 路径。
 - 也可以通过 `python_lbm.data_dir()`、`python_lbm.data_file("ncep.clim.y58-97.t42.grd")`、`python_lbm.verify_data()` 或命令行 `python -m python_lbm data info` / `python -m python_lbm data verify` 查看目录和校验 SHA-256。

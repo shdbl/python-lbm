@@ -1,6 +1,21 @@
 # 发布说明
 
-## 0.1.0（当前版本）
+## 0.1.1（当前版本）
+
+`python_lbm` 0.1.1 是 0.1.0 的兼容性修复版本，继续保持 Windows x86-64、CPython 3.9–3.12 的支持范围。配套数据包同步发布 `python-lbm-data` 0.1.1，数据内容与 0.1.0 一致。
+
+### 主要修复与改进
+
+- 顶层导出 `TimeStep` 和 `Dissipation`，可直接传给 `model.configure(...)`；两种对象同样提供 `.to_dict()`。
+- 修复对象写法与字典写法生成不同配置哈希的问题，避免影响续跑与阶段复用判断。
+- 为 `LBM` 和 `Result` 增加 `__repr__`，`print(model)` 可查看四步配置摘要及阻尼/扩散改动。
+- 改进逐日运行进度行的输出格式。
+- 增强 `__repr__` 对未校验配置或缺失输出元数据的容错。
+- 同步更新用户手册与 API 文档。
+
+安装与升级命令见[Windows 安装](getting-started/installation.md)；0.1.0 的功能与已知限制仍然适用。
+
+## 0.1.0
 
 `python_lbm` 0.1.0 是面向 Windows 的分发版本（支持 PyPI 在线安装和 Windows ZIP 本地安装），提供 T42L20 CLASSIC 干动力线性斜压模式的现代 Python/C++ 实现与可复现工作流。
 
