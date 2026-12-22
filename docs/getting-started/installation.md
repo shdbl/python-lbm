@@ -33,9 +33,9 @@ python -m pip install --find-links . python-lbm==0.1.0
 
 ## 运行结果对照图
 
-下图来自已有的 E01 A 试验。两列分别是原版和 python-lbm 算出的第 30 天 200 hPa 位势高度扰动，单位为米。红色表示高于基本态，蓝色表示低于基本态。
+下图来自 NCEP 冬季基本态定常加热 30 天对照试验。两列分别是原版和 python-lbm 算出的第 30 天 200 hPa 位势高度扰动，单位为米。红色表示高于基本态，蓝色表示低于基本态。
 
-![E01 A 第 30 天 200 hPa 位势高度扰动对照](../_static/case-a-z200.png)
+![NCEP 冬季基本态定常加热试验第 30 天 200 hPa 位势高度扰动对照](../_static/case-a-z200.png)
 
 {ref}`查看完整对照图 <day30-maps>` · [从原版 LBM 到 python-lbm](../tutorials/from-zero-lbm.md)
 

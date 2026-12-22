@@ -66,17 +66,17 @@ python -m python_lbm run experiments/my-run.yaml
 
 只需在 Python 中循环改变少量参数时，用[受控对比试验：改变热源纬度](../tutorials/first-experiment.md)中的循环写法即可；下面的清单适合同时调度多个作业。
 
-将上面的单日配置保存为 `experiments/case-a.yaml` 和 `experiments/case-b.yaml`。分别把 `out` 改成 `../scratch/case-a` 和 `../scratch/case-b`，再按需修改第二组的输入。将下面的清单保存为 `experiments/batch.yaml`。
+将上面的单日配置保存为 `experiments/control.yaml` 和 `experiments/shifted-lat.yaml`。分别把 `out` 改成 `../scratch/control` 和 `../scratch/shifted-lat`，再按需修改第二组的输入。将下面的清单保存为 `experiments/batch.yaml`。
 
 ```yaml
 schema_version: 1
 name: two-cases
 stage: run
 jobs:
-  - name: case-a
-    config: case-a.yaml
-  - name: case-b
-    config: case-b.yaml
+  - name: control
+    config: control.yaml
+  - name: shifted-lat
+    config: shifted-lat.yaml
 report: batch-report.json
 max_workers: 2
 ```

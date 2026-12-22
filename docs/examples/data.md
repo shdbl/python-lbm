@@ -1,16 +1,47 @@
-# 使用自己的资料生成强迫
+# 自备资料强迫
 
-先确认资料是二维加热率、气压层加热率，还是模式 σ 层强迫。资料需要提供正确变量名、坐标和单位。先新建模式对象。生成多组强迫时使用不同目录。
+对应原版 LBM 的 **`mkfrcng`** 步骤。先看你手里的数据是哪一种形态，**每种都只需要一行调用**，不需要先手动转成 `.grd` 文件：
+
+| 数据形态 | 最简写法 | 详细教程 |
+|---|---|---|
+| 二维加热率 NetCDF（含经纬度、K/day） | `model.real_heating("heating.nc", variable="Q")` | 本页 |
+| 二维加热率 NumPy / xarray | `model.real_heating(q, ...)` | 本页 |
+| 三维气压层加热率（`(pressure, lat, lon)`，hPa） | `model.heating(data=ds["Q"], vertical="pressure")` | [气压层三维加热数据](../tutorials/pressure-heating.md) |
+| 三维 σ 层多变量强迫（`v`/`d`/`t`/`p`） | `model.forcing(source="tendencies.nc", sigma_convention="model_formula")` | [σ 层多变量强迫](../tutorials/netcdf-forcing.md) |
+| 已有原版 `.grd` 强迫文件 | `model.forcing(file="f.t42.grd", case=1)` | 本页 |
 
 ```python
 from python_lbm import LBM
 
 model = LBM(workdir="runs/my-heating")
+model.basic_state(source="NCEP", months=(12, 1, 2))
 ```
 
-## 28 用二维 NumPy 数组表示热源
+下面的示例都可以直接接在上面几行之后运行（每组新强迫请换新的 `workdir`）。
 
-这里直接使用 T42 的 64×128 模式网格，纬度从北到南排列，经度从 0°E 向东排列。
+---
+
+## 二维加热场（`model.real_heating`）
+
+### 01 从 NetCDF 读取二维加热场
+
+文件里的 `Q` 应包含经纬度坐标，单位为 K/day。水平重网格会自动完成：
+
+```python
+model.real_heating("heating.nc", variable="Q")
+```
+
+### 02 直接传入 xarray `DataArray`
+
+若 `q` 已带 `lat`、`lon` 坐标和 `units` 属性，可以直接传入：
+
+```python
+model.real_heating(q)
+```
+
+### 03 用二维 NumPy 数组（已在 T42 网格上）
+
+T42 网格形状为 `(64, 128)`，纬度从北到南排列，经度从 `0°E` 向东排列：
 
 ```python
 import numpy as np
@@ -18,16 +49,15 @@ import numpy as np
 q = np.zeros((64, 128))
 q[25:35, 50:65] = 2  # K/day
 model.real_heating(q, units="K/day", assume_target=True)
-model.prepare_forcing()
 ```
 
-## 29 给 xarray 加热场加上坐标和单位
+需要手动给 NumPy 数组补充经纬度坐标和单位时，用 `xr.DataArray`：
 
 ```python
 import xarray as xr
 from python_lbm import TARGET_LAT, TARGET_LON
 
-q = xr.DataArray(
+q_da = xr.DataArray(
     q, dims=("lat", "lon"),
     coords={"lat": ("lat", TARGET_LAT, {"units": "degrees_north"}),
             "lon": ("lon", TARGET_LON, {"units": "degrees_east"})},
@@ -35,109 +65,14 @@ q = xr.DataArray(
 )
 ```
 
-这里沿用第 28 个例子的数组，换成自备资料时使用相应的经纬度。
-
-## 30 从 NetCDF 读取二维加热场
+### 04 自定义垂直廓线或叠加多个热源
 
 ```python
-model.real_heating("heating.nc", variable="Q")
+# 给二维场加上高斯垂直廓线（峰值 σ = 0.5，宽度 vdil = 17）
+model.real_heating(q, units="K/day", assume_target=True, kvpr=2, vcnt=0.5, vdil=17)
 ```
 
-文件里的 `Q` 应含经纬度坐标，单位为 K/day。模式网格转换会自动进行。
-
-## 31 直接传入 DataArray
-
-若 `q` 已包含坐标和单位，可以直接传入：
-
-```python
-model.real_heating(q)
-```
-
-## 32 保存水平插值结果
-
-```python
-from python_lbm import prepare_heating, write_pattern
-
-pattern, provenance = prepare_heating(q)
-write_pattern("heating-on-T42.grd", pattern, provenance)
-```
-
-这会保存一个 64×128 的二维场，用于检查或复用水平分布。它还不是积分使用的三维强迫文件。
-
-## 33 给二维场加上垂直廓线
-
-```python
-model.real_heating(q, kvpr=2, vcnt=0.5, vdil=17)
-```
-
-这会采用中心在 σ = 0.5 附近的高斯垂直分布。
-
-## 34 使用各气压层的三维加热资料
-
-```python
-import xarray as xr
-
-model.basic_state(file="winter.t42l20")
-with xr.open_dataset("pressure-heating.nc") as ds:
-    model.heating(data=ds["Q"].load(), vertical="pressure")
-```
-
-`Q` 的维度应为 `(pressure, lat, lon)`，气压单位为 hPa。先选一个时次或对时间求平均，再转换到模式 σ 层。
-
-## 35 检查数据坐标和单位
-
-打开气压层资料后（如 `ds = xr.open_dataset("pressure-heating.nc")`）运行。
-
-```python
-print(ds["Q"].dims)
-print(ds["Q"].pressure.values)
-print(ds["Q"].attrs["units"])
-```
-
-## 36 使用已有的 σ 层多变量强迫
-
-变量 `v`、`d`、`t`、`p` 分别代表涡度、散度、温度和对数地面气压倾向。
-
-```python
-model.forcing(source="tendencies.nc", sigma_convention="model_formula")
-```
-
-涡度和散度单位为 s⁻²，温度倾向为 K/s，地面气压倾向为 s⁻¹。
-
-## 37 只施加涡度强迫
-
-在输入文件里让 `v` 为目标场，其它强迫变量设为零。
-
-```python
-model.forcing(source="vorticity-only.nc", sigma_convention="model_formula")
-```
-
-## 38 只施加散度强迫
-
-```python
-model.forcing(source="divergence-only.nc", sigma_convention="model_formula")
-```
-
-这个文件只在 `d` 中放入散度倾向。若要看如何用 Python 构造含涡度、散度等变量的 σ 层资料，可以下载 {download}`forcings.py <../tutorials/examples/forcings.py>`。
-
-## 39 同时施加多种强迫
-
-把多个变量放在同一个输入文件里。没有作用的变量置零。
-
-```python
-model.forcing(source="combined-tendencies.nc",
-              sigma_convention="model_formula")
-```
-
-## 40 直接使用原版强迫文件
-
-```python
-model.forcing(file="f.t42.grd", case=1)
-```
-
-## 叠加多个热源
-
-在同一个模式网格上，把两个二维加热场直接相加。负加热率表示冷却，因此也能构造加热与冷却偶极子。
+叠加多个热源（或加热冷却偶极子），直接把同网格上的二维场相加即可：
 
 ```python
 import numpy as np
@@ -149,4 +84,54 @@ east = -2 * np.exp(-((lon - 210) / 20)**2 - (lat / 12)**2)
 model.real_heating(west + east, units="K/day", assume_target=True)
 ```
 
-以上强迫可以接入[完整试验](combined.md)。更多输入要求见[σ 层多变量强迫](../tutorials/netcdf-forcing.md)。
+---
+
+## 三维气压层加热资料
+
+输入变量维度应为 `(pressure, lat, lon)`，气压单位 hPa（需先选定时次或做时间平均）。`LBM.heating(data=..., vertical="pressure")` 默认会进行单位换算（`unit_policy="convert"`）和水平重网格（`regrid=True`），地面气压默认取自当前基本态：
+
+```python
+import xarray as xr
+
+with xr.open_dataset("pressure-heating.nc") as ds:
+    model.heating(data=ds["Q"].load(), vertical="pressure")
+```
+
+不放心坐标和单位时，先打印确认：
+
+```python
+print(ds["Q"].dims, ds["Q"].pressure.values, ds["Q"].attrs.get("units"))
+```
+
+完整说明和排查见[气压层三维加热数据](../tutorials/pressure-heating.md)。
+
+---
+
+## 三维 σ 层多变量强迫 / 已有 GRD
+
+变量 `v`、`d`、`t`、`p` 分别代表涡度倾向（`s-2`）、散度倾向（`s-2`）、温度倾向（`K s-1`）和对数地面气压倾向（`s-1`）。只施加其中一种强迫（如涡度或散度）时，把其余变量置零即可：
+
+```python
+# 从 NetCDF 读取（支持同时或单独施加 v、d、t、p）
+model.forcing(source="tendencies.nc", sigma_convention="model_formula")
+
+# 直接使用原版 GRD 强迫文件
+model.forcing(file="f.t42.grd", case=1)
+```
+
+若想用 Python 构造含涡度、散度等变量的 σ 层 NetCDF 样例，可下载 {download}`forcings.py <../tutorials/examples/forcings.py>`。完整说明见[σ 层多变量强迫（NetCDF）](../tutorials/netcdf-forcing.md)。
+
+---
+
+## 进阶：只保存水平插值结果（不积分）
+
+仅在需要单独检查或复用插值后的 64×128 二维水平场时使用：
+
+```python
+from python_lbm import prepare_heating, write_pattern
+
+pattern, provenance = prepare_heating(q_da)
+write_pattern("heating-on-T42.grd", pattern, provenance)
+```
+
+注意这保存的是**二维水平分布**，不是积分使用的三维强迫文件。

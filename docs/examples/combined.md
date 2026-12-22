@@ -5,16 +5,15 @@
 (python-run)=
 ## 01 从背景态到响应图
 
-没有真实背景态时，可按[准备背景态的第 07 例](background.md)生成理想背景文件，将下面的 `winter.t42l20` 换成 `still.t42l20`。
+直接使用随包自带的 NCEP 冬季气候态（如有现成文件，可改为 `model.basic_state(file="winter.t42l20")`）：
 
 ```python
 from python_lbm import LBM
 
 model = LBM(workdir="runs/heating")
-model.basic_state(file="winter.t42l20")
+model.basic_state(source="NCEP", months=(12, 1, 2))
 model.heating(lon=150, lat=0, radius=(30, 15), amplitude=2)
-model.configure(days=5)
-result = model.run()
+result = model.run(days=5)
 
 ds = result.to_xarray()
 ds["z"].sel(lev=200).isel(day=-1).plot()
@@ -61,16 +60,14 @@ summer = Result.open("runs/summer").to_xarray()
 
 ```python
 from python_lbm import LBM
-
 import xarray as xr
 
 maps = []
 for lat in (0, 10, 20):
     model = LBM(workdir=f"runs/lat-{lat}")
-    model.basic_state(file="winter.t42l20")
+    model.basic_state(source="NCEP", months=(12, 1, 2))
     model.heating(lon=150, lat=lat, radius=(30, 15), amplitude=2)
-    model.configure(days=5)
-    ds = model.run().to_xarray()
+    ds = model.run(days=5).to_xarray()
     maps.append(ds.z.sel(lev=200).isel(day=-1))
 
 xr.concat(maps, dim=xr.IndexVariable("latitude_test", [0, 10, 20])).plot(col="latitude_test")
@@ -80,17 +77,15 @@ xr.concat(maps, dim=xr.IndexVariable("latitude_test", [0, 10, 20])).plot(col="la
 
 ```python
 from python_lbm import LBM
-
 import xarray as xr
 
 sections = []
 for sigma in (0.3, 0.5, 0.7):
     model = LBM(workdir=f"runs/sigma-{sigma}")
-    model.basic_state(file="winter.t42l20")
+    model.basic_state(source="NCEP", months=(12, 1, 2))
     model.heating(lon=150, lat=0, radius=(30, 15),
                   amplitude=2, sigma_peak=sigma)
-    model.configure(days=5)
-    ds = model.run().to_xarray()
+    ds = model.run(days=5).to_xarray()
     sections.append(ds.t.isel(day=-1).sel(lon=150, method="nearest"))
 
 xr.concat(sections, dim=xr.IndexVariable("heating_height", [0.3, 0.5, 0.7])).plot(col="heating_height", y="lev", yincrease=False)
