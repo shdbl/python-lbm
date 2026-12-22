@@ -27,6 +27,13 @@ class Result:
     def __init__(self, manifest):
         self.manifest = copy.deepcopy(manifest)
 
+    def __repr__(self):
+        status = self.manifest.get("status", "unknown")
+        outputs = self.manifest.get("outputs", [])
+        nc_files = [Path(r["path"]).name for r in outputs if r.get("kind") == "netcdf"]
+        nc_desc = ", ".join(nc_files) if nc_files else "none"
+        return f"Result(status={status!r}, netcdf={nc_desc!r}, outputs={len(outputs)})"
+
     @classmethod
     def open(cls, source):
         """从试验目录、积分目录或成功的 manifest 文件重新打开已完成结果。
@@ -291,6 +298,117 @@ class LBM:
             "integrate": {"out": str(self.workdir / "integration")},
             "postprocess": {"opl": True, "netcdf": True},
         }
+
+    def __repr__(self):
+        cfg = self._config
+        integ = cfg.get("integrate", {})
+        post = cfg.get("postprocess", {})
+
+        def _name(val):
+            if isinstance(val, dict):
+                val = val.get("path")
+            return Path(val).name if isinstance(val, (str, Path)) else None
+
+        # ① basic_state
+        if "basic" in cfg:
+            b = cfg["basic"]
+            src = "ERA40" if b.get("cecm") else "NCEP"
+            kmo = b.get("kmo", 12)
+            navg = b.get("navg", 3)
+            months = [((kmo - 1 + i) % 12) + 1 for i in range(navg)]
+            parts = [f"{src} months={months}"]
+            for flag, label in (("ozm", "zonal_mean"), ("osw", "osw"),
+                                ("onh", "onh"), ("osh", "osh")):
+                if b.get(flag):
+                    parts.append(f"{label}=True")
+            if src == "NCEP" and b.get("ousez") is False:
+                parts.append("ousez=False")
+            if b.get("smooth_degree", 42) != 42:
+                parts.append(f"smooth_degree={b.get('smooth_degree')}")
+            basic_desc = ", ".join(parts)
+        elif "basic_state" in integ:
+            bs = integ["basic_state"]
+            basic_desc = "(none)" if bs is None else f"file={_name(bs) or bs!r}"
+        else:
+            basic_desc = "(not set)"
+
+        # ② forcing
+        if integ.get("steady_enabled") is False:
+            forcing_desc = "disabled"
+        elif "forcing" in cfg:
+            f = cfg["forcing"]
+            if "conversion" in f:
+                conv = f["conversion"]
+                mode = conv.get("mode", "unknown")
+                src_name = _name(conv.get("source"))
+                if mode == "pressure":
+                    forcing_desc = f"pressure heating ({src_name})" if src_name else "pressure heating"
+                elif mode == "sigma":
+                    forcing_desc = f"sigma forcing ({src_name})" if src_name else "sigma forcing"
+                else:
+                    forcing_desc = f"conversion ({mode})"
+            elif f.get("khpr") == 5:
+                src_name = _name((f.get("real_heat_input") or {}).get("source"))
+                forcing_desc = f"2D real_heating ({src_name})" if src_name else "2D real_heating"
+            elif (f.get("khpr") == 1 and f.get("kvpr") == 2
+                  and f.get("otmp", True)
+                  and not any(f.get(k) for k in ("ovor", "odiv", "ops", "osph"))):
+                forcing_desc = (f"idealized lon={f.get('xcnt')}, lat={f.get('ycnt')}, "
+                                f"radius=({f.get('xdil')}, {f.get('ydil')}), "
+                                f"amp={f.get('vamp')} K/day")
+            else:
+                forcing_desc = (f"custom (khpr={f.get('khpr')}, kvpr={f.get('kvpr')}, "
+                                f"vamp={f.get('vamp')})")
+        elif "steady" in integ:
+            st = integ["steady"]
+            forcing_desc = ("(none)" if st is None
+                            else f"file={_name(st) or st!r}, case={integ.get('steady_case', 1)}")
+        else:
+            forcing_desc = "(not set)"
+
+        # ③ integrate
+        ts = integ.get("time_step") or {}
+        if integ.get("end_date") is not None and "days" not in integ:
+            span = f"end_date={integ['end_date']}"
+        elif integ.get("duration") is not None and "days" not in integ:
+            span = f"duration={integ['duration']} {integ.get('duration_unit', 'DAY')}"
+        else:
+            span = f"days={integ.get('days', 30)}"
+        integ_parts = [
+            span,
+            f"delt={ts.get('delt', 40)} {ts.get('tunit', 'MIN')}",
+            f"intcal={ts.get('intcal', 120)}",
+            f"backend={integ.get('backend', 'auto')}",
+        ]
+        if integ.get("threads") is not None:
+            integ_parts.append(f"threads={integ['threads']}")
+        if integ.get("scale", 1.0) != 1.0:
+            integ_parts.append(f"scale={integ['scale']}")
+        if integ.get("initial"):
+            integ_parts.append(f"initial={_name(integ['initial'])!r}")
+        if integ.get("force_end_day") is not None:
+            integ_parts.append(f"force_end_day={integ['force_end_day']}")
+        integ_desc = ", ".join(integ_parts)
+
+        # ④ output
+        groups = post.get("groups")
+        if groups:
+            modes = ["pressure" if g.get("opl", True) else "sigma" for g in groups]
+            out_desc = f"groups={len(groups)} ({', '.join(modes)})"
+        else:
+            opl = post.get("opl", True)
+            lvl_desc = "pressure" if opl else "sigma"
+            if opl and post.get("pressure_levels_hpa"):
+                lvl_desc = f"pressure {post['pressure_levels_hpa']}"
+            out_desc = f"{lvl_desc}, netcdf={post.get('netcdf', True)}"
+
+        return (
+            f"LBM(workdir={str(self.workdir)!r})\n"
+            f"  ① basic_state : {basic_desc}\n"
+            f"  ② forcing     : {forcing_desc}\n"
+            f"  ③ integrate   : {integ_desc}\n"
+            f"  ④ output      : {out_desc}"
+        )
 
     @classmethod
     def from_config(cls, source, *, base_dir=None):
@@ -748,7 +866,13 @@ class LBM:
         LBM
             当前试验对象。
         """
-        normalized = normalize_config({"integrate": integration_settings}, Path.cwd())
+        from .config import Dissipation, TimeStep
+        settings = dict(integration_settings)
+        if isinstance(settings.get("time_step"), TimeStep):
+            settings["time_step"] = settings["time_step"].to_dict()
+        if isinstance(settings.get("dissipation"), Dissipation):
+            settings["dissipation"] = settings["dissipation"].to_dict()
+        normalized = normalize_config({"integrate": settings}, Path.cwd())
         self._config["integrate"].update(normalized["integrate"])
         return self
 

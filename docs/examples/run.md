@@ -48,10 +48,14 @@ result = model.run(days=30)
 
 ### 02 设置固定时间步长
 
-默认已启用 `intcal=120` 自适应调步。仅在做固定步长对照时，显式将 `intcal` 设为 `0`：
+默认已启用 `intcal=120` 自适应调步。仅在做固定步长对照时，显式将 `intcal` 设为 `0`。推荐直接传入 `TimeStep` 对象（编辑器会自动补全参数名；同样兼容字典写法）：
 
 ```python
-model.configure(time_step={"delt": 20, "tunit": "MIN", "intcal": 0})
+from python_lbm import TimeStep
+
+model.configure(time_step=TimeStep(delt=20, tunit="MIN", intcal=0))
+# 等价的字典写法：
+# model.configure(time_step={"delt": 20, "tunit": "MIN", "intcal": 0})
 ```
 
 ### 03 设置线性阻尼时间
@@ -61,10 +65,14 @@ model.configure(time_step={"delt": 20, "tunit": "MIN", "intcal": 0})
 ![20 层数组排列方向与默认线性阻尼廓线](../_static/damping-profile.svg)
 
 ```python
+from python_lbm import Dissipation
+
 damping = [1, 1, 1, 5, 15] + [30] * 13 + [1, 1]
-model.configure(dissipation={
-    "ddragv": damping, "ddragd": damping, "ddragt": damping,
-})
+model.configure(dissipation=Dissipation(
+    ddragv=damping, ddragd=damping, ddragt=damping,
+))
+# 也兼容字典写法：
+# model.configure(dissipation={"ddragv": damping, "ddragd": damping, "ddragt": damping})
 ```
 
 ### 04 设置初始扰动
@@ -98,11 +106,19 @@ model.configure(threads=4, backend="auto")
 
 ### 08 运行前检查与查看进度
 
+直接 `print(model)` 会打印四步配置摘要；需要更详细的计划字典时用 `model.inspect()`：
+
 ```python
-print(model.inspect()["integration"]["days"])
+print(model)
 model.validate()
 # 运行中查看已完成天数：
 print(model.status()["progress"]["completed_days"])
+```
+
+`model.run()` 运行期间会按天打印进度行，例如：
+
+```text
+Day   1/5 | steps=   38 | t=  86400s | max|u|=  0.78 m/s |  1.38s
 ```
 
 ### 09 从中断处续跑

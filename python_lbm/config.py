@@ -197,8 +197,12 @@ class TimeStep:
     def seconds(self, length):
         return length * {"SEC": 1, "MIN": 60, "HOUR": 3600, "DAY": 86400}[self.tunit.upper()]
 
+    def to_dict(self):
+        """返回与配置校验/YAML 兼容的字典副本。"""
+        return {f.name: getattr(self, f.name) for f in fields(self)}
+
     def __post_init__(self):
-        _check_time_step({f.name: getattr(self, f.name) for f in fields(self)}, "time_step")
+        _check_time_step(self.to_dict(), "time_step")
 
 
 def _profile(value, path):
@@ -319,6 +323,13 @@ class Dissipation:
                                     "dissipation")
         for name, value in values.items():
             object.__setattr__(self, name, value)
+
+    def to_dict(self):
+        """返回与配置校验/YAML 兼容的字典副本（tuple 字段转为 list）。"""
+        return {
+            f.name: list(val) if isinstance(val := getattr(self, f.name), tuple) else val
+            for f in fields(self)
+        }
 
     @property
     def nmdcor_enabled(self):

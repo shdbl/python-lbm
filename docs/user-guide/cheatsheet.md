@@ -27,7 +27,9 @@ ds = result.to_xarray()                                          # ④ 后处理
 | ② 强迫 | σ 层多变量 NetCDF | `model.forcing(source="tend.nc", sigma_convention="model_formula")` |
 | ② 强迫 | 已有 `.grd` / 无强迫对照 | `model.forcing(file="f.t42.grd", case=1)` / `model.forcing(enabled=False)` |
 | ③ 运行 | 改天数 / 改线程 | `model.run(days=10)` / `model.configure(threads=4)` |
-| ③ 运行 | 固定步长（覆盖默认） | `model.configure(time_step={"delt": 20, "tunit": "MIN", "intcal": 0})` |
+| ③ 运行 | 固定步长（覆盖默认） | `model.configure(time_step=TimeStep(delt=20, intcal=0))` |
+| ③ 运行 | 修改阻尼/扩散 | `model.configure(dissipation=Dissipation(...))` |
+| ③ 运行 | 打印配置摘要 | `print(model)` |
 | ③ 运行 | 断点续跑 | `model.run(resume=True)` |
 | ④ 输出 | 指定气压层 / 原生 σ 层 | `model.output(pressure_levels_hpa=[850, 500, 200])` / `model.output(opl=False)` |
 | ④ 输出 | 重新打开已有试验 | `Result.open("runs/my-case").to_xarray()` |

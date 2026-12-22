@@ -496,8 +496,12 @@ def run(out,days=30,scale=1.,fast=False, *,
                     _save_npz_atomic(out/f"day{day:02d}.npz", duration=duration,
                                      **{k: daily[k]/duration for k in history})
                     completed_hashes.append(sha256_file(out/f"day{day:02d}.npz"))
-                    print(day, step_num, clock, duration, float(np.max(abs(new.u))),
-                          round(time.perf_counter()-start, 2), flush=True)
+                    print(
+                        f"Day {day:3d}/{days} | steps={step_num:5d} | "
+                        f"t={clock:7.0f}s | max|u|={float(np.max(abs(new.u))):6.2f} m/s | "
+                        f"{time.perf_counter()-start:5.2f}s",
+                        flush=True,
+                    )
                     log.flush()
                     sums = {}
                     duration = 0
@@ -555,8 +559,12 @@ def run(out,days=30,scale=1.,fast=False, *,
                     _save_npz_atomic(out/f"day{day:02d}.npz", duration=duration,
                                      **{k:sums[k]/duration for k in history})
                     completed_hashes.append(sha256_file(out/f"day{day:02d}.npz"))
-                    print(day,i,clock+dt,duration,float(np.max(abs(new.u))),
-                          round(time.perf_counter()-start,2),flush=True)
+                    print(
+                        f"Day {day:3d}/{days} | steps={i:5d} | "
+                        f"t={clock+dt:7.0f}s | max|u|={float(np.max(abs(new.u))):6.2f} m/s | "
+                        f"{time.perf_counter()-start:5.2f}s",
+                        flush=True,
+                    )
                     log.flush()
                     sums = {}
                     duration = 0

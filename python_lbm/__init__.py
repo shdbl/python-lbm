@@ -2,18 +2,21 @@
 
 __version__ = "0.1.0"
 
-__all__ = ["BasicCoordinates", "BasicState", "BasicStateError", "Experiment",
-           "GridError", "LBM", "Result", "TARGET_LAT", "TARGET_LON",
-           "convert_basic", "data_dir", "data_file", "data_provenance",
-           "inspect_basic", "load_batch", "load_experiment",
-           "prepare_era5_basic", "prepare_heating", "read_basic", "regrid",
-           "regrid_field", "run_batch", "run_experiment", "validate_basic",
-           "verify_data", "write_basic_gtool", "write_basic_netcdf",
-           "write_pattern", "write_provenance"]
+__all__ = ["BasicCoordinates", "BasicState", "BasicStateError", "Dissipation",
+           "Experiment", "GridError", "LBM", "Result", "TARGET_LAT",
+           "TARGET_LON", "TimeStep", "convert_basic", "data_dir",
+           "data_file", "data_provenance", "inspect_basic", "load_batch",
+           "load_experiment", "prepare_era5_basic", "prepare_heating",
+           "read_basic", "regrid", "regrid_field", "run_batch",
+           "run_experiment", "validate_basic", "verify_data",
+           "write_basic_gtool", "write_basic_netcdf", "write_pattern",
+           "write_provenance"]
 
 _LAZY_IMPORTS = {
     "LBM": (".model", "LBM"),
     "Result": (".model", "Result"),
+    "TimeStep": (".config", "TimeStep"),
+    "Dissipation": (".config", "Dissipation"),
     "data_dir": (".data", "data_dir"),
     "data_file": (".data", "data_file"),
     "data_provenance": (".data", "data_provenance"),

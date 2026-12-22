@@ -14,6 +14,8 @@
 | `BasicCoordinates` | [基本态文件](basic-io.md) | 基本态坐标 |
 | `BasicState` | [基本态文件](basic-io.md) | 基本态数据 |
 | `BasicStateError` | [基本态文件](basic-io.md) | 基本态错误 |
+| `Dissipation` | [`config.md`](config.md) | 耗散/阻尼/扩散配置对象（可直接传给 `configure`） |
+| `TimeStep` | [`config.md`](config.md) | 积分步长配置对象（可直接传给 `configure`） |
 | `convert_basic` | [基本态文件](basic-io.md) | 转换文件格式 |
 | `data_dir` | [配套数据接口](data.md) | 返回配套 NCEP/ETOPO5 示例数据目录 |
 | `data_file` | [配套数据接口](data.md) | 按文件名获取配套数据路径并可选校验 SHA-256 |
@@ -52,6 +54,8 @@
    BasicCoordinates
    BasicState
    BasicStateError
+   Dissipation
+   TimeStep
    convert_basic
    data_dir
    data_file

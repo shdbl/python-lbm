@@ -16,7 +16,7 @@
 | `TimeStep` | 冻结的步长配置：`delt=40`、`tunit='MIN'`、`inistp=2`、`intcal=120`、`dtmin=1`、`dtlcm=60`、`safer=0.8` |
 | `Dissipation` | 冻结的耗散/滤波/NMDCOR/ORAYCL 配置；默认 `order=4`、`tefold_days=0.5`、`tfil=0.05`，NMDCOR 与风依赖 Rayleigh 开关默认关闭 |
 
-`ConfigError` 的 `path` 使用点号路径（例如 `integrate.time_step.delt`），`pointer` 为 RFC 6901 JSON Pointer；`str(exc)` 包含来源文件、路径和原因。`validate_config` 只校验，不解析或改写路径。`TimeStep` 的 `seconds(length)` 把长度换算为秒；`Dissipation.nmdcor_enabled` 在 `otpdif`、`oqpdif`、`ofrich` 任一开启时为 `True`。耗散字段的完整说明见 [参数参考](../parameters.md)。
+`ConfigError` 的 `path` 使用点号路径（例如 `integrate.time_step.delt`），`pointer` 为 RFC 6901 JSON Pointer；`str(exc)` 包含来源文件、路径和原因。`validate_config` 只校验，不解析或改写路径。`TimeStep` 和 `Dissipation` 已导出到顶层 `python_lbm`，可直接传给 `model.configure(...)`，也提供 `.to_dict()` 方法转换为字典。`TimeStep.seconds(length)` 把长度换算为秒；`Dissipation.nmdcor_enabled` 在 `otpdif`、`oqpdif`、`ofrich` 任一开启时为 `True`。耗散字段的完整说明见 [参数参考](../parameters.md)。
 
 ```{eval-rst}
 .. autoclass:: python_lbm.config.ConfigError

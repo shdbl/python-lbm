@@ -75,6 +75,8 @@ class LazyImportTests(unittest.TestCase):
             "    'BasicCoordinates': ('python_lbm.basic_io', 'BasicCoordinates'),",
             "    'BasicState': ('python_lbm.basic_io', 'BasicState'),",
             "    'BasicStateError': ('python_lbm.basic_io', 'BasicStateError'),",
+            "    'Dissipation': ('python_lbm.config', 'Dissipation'),",
+            "    'TimeStep': ('python_lbm.config', 'TimeStep'),",
             "    'convert_basic': ('python_lbm.basic_io', 'convert_basic'),",
             "    'data_dir': ('python_lbm.data', 'data_dir'),",
             "    'data_file': ('python_lbm.data', 'data_file'),",
