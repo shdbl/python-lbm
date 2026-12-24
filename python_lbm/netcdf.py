@@ -158,6 +158,10 @@ def export(folder, days=30, *, opl=True, fact=None, filename="result.grd", nc_na
     units=dict(psi="m2 s-1",chi="m2 s-1",u="m s-1",v="m s-1",w="hPa s-1",
                t="K",z="m",p="hPa")
     temporary = folder / f".{nc_name}.{os.getpid()}.{time.time_ns()}.tmp"
+    # Some Windows builds of netCDF-C use different encodings for creating
+    # and reopening a file. Drop the common Unicode prefix when possible.
+    if os.name == "nt" and not str(temporary).isascii() and temporary.is_relative_to(Path.cwd()):
+        temporary = temporary.relative_to(Path.cwd())
     try:
         with Dataset(temporary,"w",clobber=False) as ds:
             ds.title="python-lbm T42L20 Python daily perturbations"

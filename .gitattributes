@@ -5,3 +5,5 @@
 *.t42 binary
 *.zip binary
 *.pyd binary
+*.grid.gz binary
+*.cmd text eol=crlf

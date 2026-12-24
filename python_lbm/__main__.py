@@ -5,6 +5,10 @@ import sys
 
 
 def main():
+    if len(sys.argv) >= 2 and sys.argv[1] == "studio":
+        from .studio.__main__ import main as studio_main
+        studio_main(sys.argv[2:], default_open=True)
+        return
     if len(sys.argv) >= 2 and sys.argv[1] in ("sigma-forcing", "forcing-v1"):
         from .forcing_cli import main as forcing_main
         sys.exit(forcing_main(sys.argv[2:]))

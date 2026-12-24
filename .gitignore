@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 scratch/
+studio-runs/
 *.grd
 *.nc
 *.tar*

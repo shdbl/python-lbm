@@ -2,6 +2,16 @@
 
 本文件记录 python-lbm 的重要变更。
 
+## 0.2.0
+
+新增本地交互式三维模拟控制台（`python-lbm studio`）。
+
+- 新增 `python_lbm.studio` 子包与 `python-lbm studio` 命令行入口（源码目录支持双击 `python-lbm.cmd`），提供零前端构建、离线运行的本地 Web 三维模拟控制台。
+- 支持正射投影地球渲染（Canvas 2D + 真实高斯纬度双线性插值 + 地形海岸线与风场流线）、地图选点、垂直廓线实时预览、200/500/850 hPa 等气压层切换、试验档案管理与 NetCDF 导出。
+- 新增 `python_lbm.run.step_observer` 可选上下文钩子，用于实时观察每个积分步而不影响常规库/CLI 运行与 C++ 加速段。
+- 修复 Windows 下非 ASCII 路径中 `netCDF4` 临时文件创建/重开编码差异导致导出失败的问题。
+- 新增 `docs/studio.md` 控制台文档、`tests/test_studio.py` 与 `tools/build_studio_map.py`。
+
 ## 0.1.1
 
 兼容性与可用性修复版本。

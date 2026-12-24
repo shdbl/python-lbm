@@ -1,5 +1,6 @@
 """Run the T42L20 2024 case offline. Output is native sigma, independent of historical outputs."""
 import argparse
+from contextvars import ContextVar
 from dataclasses import asdict
 import json
 import math
@@ -20,6 +21,10 @@ from .gtool import write_checkpoint
 from .checks import check_state, perturbation_finite
 from .history import History
 from .manifest import sha256_file
+
+# Optional, process-local observation of completed time steps. No observer is
+# installed in ordinary library or CLI runs. The callback must not alter state.
+step_observer = ContextVar("lbm_step_observer", default=None)
 
 def timestep(speed, options=TimeStep(), constants=None):
     settings = coerce_constants(constants)
@@ -423,8 +428,10 @@ def run(out,days=30,scale=1.,fast=False, *,
     new = state_a
     prev = state_b
     log_mode = "a" if resuming else "w"
+    observer = step_observer.get()
     use_cpp_segment = (
         resolved_backend == "cpp"
+        and observer is None
         and fast
         and not checks
         and not history_files
@@ -522,6 +529,8 @@ def run(out,days=30,scale=1.,fast=False, *,
                 print(i,clock,dt,"" if wind is None else wind,sep=",",file=log)
                 advanced = i>options.inistp
                 next_clock = clock+dt if advanced else clock
+                if observer is not None and advanced:
+                    observer(i, int(next_clock), new)
                 if checks:
                     perturbation_finite(new)
                     check_state(a,"before DYNMCS",checks_all)

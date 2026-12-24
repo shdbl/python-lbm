@@ -135,6 +135,7 @@ python-lbm 是依据 Watanabe & Kimoto（2000）线性斜压模式框架开发�
 getting-started/installation
 第一次用 LBM <getting-started/first-map>
 getting-started/quickstart
+studio
 从原版 LBM 到 python-lbm <tutorials/from-zero-lbm>
 user-guide/cheatsheet
 user-guide/concepts

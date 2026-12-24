@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#060a10" />
+    <link rel="icon" href="data:," />
+    <title>python-lbm · 模拟控制台</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/layout.css" />
+  </head>
+  <body>
+    <canvas id="space" aria-hidden="true"></canvas>
+    <header>
+      <nav aria-label="工作区">
+        <button class="current" id="home"><i data-i="orbit"></i>模拟空间</button>
+        <button id="config"><i data-i="sliders"></i>试验配置</button>
+        <button id="archive"><i data-i="archive"></i>试验档案</button>
+        <button id="logs"><i data-i="terminal"></i>运行日志</button>
+        <button id="settings"><i data-i="settings"></i>设置</button>
+      </nav>
+      <div class="system">
+        <span id="connection"><b class="dot"></b><span id="backend">连接中</span></span>
+        <button id="help" title="使用说明与快捷键" aria-label="使用说明与快捷键">
+          <i data-i="help"></i>
+        </button>
+        <button id="full" title="浏览器全屏" aria-label="切换全屏"><i data-i="expand"></i></button>
+      </div>
+    </header>
+    <main>
+      <aside id="setup">
+        <div class="row">
+          <div class="kicker">试验配置 <span id="draft"></span></div>
+          <button id="advanced">全部参数<i data-i="right"></i></button>
+        </div>
+        <label class="title"
+          ><input id="name" aria-label="试验名称" maxlength="36" required /><i data-i="edit"></i
+        ></label>
+        <div class="quickFields">
+          <div class="row">
+            <label for="season">基本态</label
+            ><label class="select">
+              <select id="season" aria-label="基本态季节">
+                <option value="12">NCEP · 冬季 DJF</option>
+                <option value="3">NCEP · 春季 MAM</option>
+                <option value="6">NCEP · 夏季 JJA</option>
+                <option value="9">NCEP · 秋季 SON</option>
+                <option value="custom">自定义月份</option></select
+              ><i data-i="down"></i
+            ></label>
+          </div>
+          <div class="row">
+            <label for="forcing">强迫类型</label
+            ><label class="select"
+              ><select id="forcing"></select
+              ><i data-i="down"></i
+            ></label>
+          </div>
+        </div>
+        <section class="source">
+          <div id="noForcing" hidden>对照试验使用零初始扰动，无外加强迫。</div>
+          <div id="sourceControls">
+            <div class="row">
+              <h2 id="centerLabel">强迫中心</h2>
+              <button id="pick" aria-pressed="false"><i data-i="pin"></i>地图选点</button>
+            </div>
+            <div class="coords">
+              <label id="lonLabel"
+                >经度<input type="number" required id="lon" step="any" aria-label="经度，东经为正" /><span
+                  >°E</span
+                ></label
+              >
+              <label
+                >纬度<input type="number" required id="lat" step="any" aria-label="纬度，北纬为正" /><span
+                  >°N</span
+                ></label
+              >
+              <label id="rxLabel"
+                >半宽 λ<input type="number" required id="rx" step="any" aria-label="经度半宽" /><span
+                  >°</span
+                ></label
+              >
+              <label
+                >半宽 φ<input type="number" required id="ry" step="any" aria-label="纬度半宽" /><span
+                  >°</span
+                ></label
+              >
+            </div>
+            <div class="parameter">
+              <div class="row">
+                <label for="amplitude" id="ampLabel">加热强度</label
+                ><label class="val"
+                  ><input type="number" required id="amplitude" step="any" aria-label="强迫强度" /><span
+                    id="ampUnit"
+                  >
+                    K/day</span
+                  ></label
+                >
+              </div>
+              <input id="heatBar" type="range" min="-20" max="20" step=".1" aria-label="强迫强度滑块" />
+            </div>
+          </div>
+        </section>
+        <section class="integration">
+          <div class="row">
+            <label for="days">积分天数</label>
+            <div class="stepper">
+              <button id="minus" aria-label="减少一天"><i data-i="minus"></i></button
+              ><input type="number" required id="days" aria-label="积分天数" /><button
+                id="plus"
+                aria-label="增加一天"
+              >
+                <i data-i="plus"></i>
+              </button>
+            </div>
+          </div>
+          <div class="row">
+            <label for="display">画面更新</label
+            ><label class="select"
+              ><select id="display"></select
+              ><i data-i="down"></i
+            ></label>
+          </div>
+          <div class="row">
+            <label for="interval">结果保存</label
+            ><label class="select"
+              ><select id="interval"></select
+              ><i data-i="down"></i
+            ></label>
+          </div>
+          <div class="row details"><span id="dtLabel"></span><span id="spaceCost"></span></div>
+        </section>
+        <button class="launch" id="start">
+          <i data-i="power"></i><span>启动积分</span><i data-i="arrow"></i>
+        </button>
+      </aside>
+
+      <section class="stage" aria-label="地球视图">
+        <div id="viewport" tabindex="0" aria-label="拖动旋转地球，滚轮缩放，方向键旋转">
+          <canvas id="earth"></canvas><canvas id="flow"></canvas><canvas id="hud"></canvas>
+          <div id="probe" hidden></div>
+        </div>
+        <div id="observation">
+          <button id="backDay" title="上一帧" aria-label="上一帧"><i data-i="prev"></i></button>
+          <button id="playDay" title="播放或暂停" aria-label="播放或暂停"><i data-i="play"></i></button>
+          <button id="forwardDay" title="下一帧" aria-label="下一帧"><i data-i="next"></i></button>
+          <span id="stamp"></span>
+        </div>
+        <div class="tools">
+          <button id="zoomIn" aria-label="放大" title="放大"><i data-i="plus"></i></button>
+          <button id="zoomOut" aria-label="缩小" title="缩小"><i data-i="minus"></i></button>
+          <button id="reset" aria-label="回到强迫中心" title="回到强迫中心 · R">
+            <i data-i="target"></i>
+          </button>
+          <button id="focus" aria-label="切换沉浸模式" title="沉浸模式 · F">
+            <i data-i="corners"></i>
+          </button>
+        </div>
+        <div class="legend">
+          <div class="row">
+            <span id="legendTitle"></span><button id="scaleMode" title="切换自动或固定色标"></button>
+          </div>
+          <div id="ramp"></div>
+          <div id="ticks"></div>
+        </div>
+        <div id="hint" hidden></div>
+        <div id="pickBar" hidden>
+          <div>
+            <strong id="location"></strong><span id="pickHelp">拖动圆心移位，拖动边缘方块调半宽</span>
+          </div>
+          <label class="snapSwitch"
+            ><input type="checkbox" id="snap" aria-describedby="snapInfo" /><b
+              >吸附网格<small id="snapInfo">中心对齐最近的模式格点</small></b
+            ></label
+          >
+          <button id="discardPick">取消</button><button class="action act" id="applyPick">确认选点</button>
+        </div>
+      </section>
+
+      <aside id="view">
+        <div class="kicker">场变量</div>
+        <div class="layers" aria-label="场变量">
+          <button data-field="speed"><canvas></canvas>风速扰动<span>WIND</span></button>
+          <button data-field="z"><canvas></canvas>位势高度<span>HGT</span></button>
+          <button data-field="t"><canvas></canvas>温度扰动<span>TEMP</span></button>
+          <label class="select other"
+            ><i data-i="layers"></i
+            ><select id="other" aria-label="其他变量"></select
+            ><i data-i="down"></i
+          ></label>
+        </div>
+        <div class="pressure">
+          <div class="row">
+            <h2>气压层</h2>
+            <label class="select"
+              ><select id="level" aria-label="气压层"></select
+              ><i data-i="down"></i
+            ></label>
+          </div>
+          <input id="heightBar" type="range" min="0" max="19" step="1" aria-label="气压层滑块" />
+        </div>
+        <section class="overlays">
+          <label><i data-i="wind"></i>风场流线<input id="wind" type="checkbox" checked /></label>
+          <label><i data-i="grid"></i>经纬网格<input id="grid" type="checkbox" checked /></label>
+        </section>
+        <section class="telemetry">
+          <div class="row">
+            <h2>纬向风峰值</h2>
+            <span>MAX |U|</span>
+          </div>
+          <div class="row">
+            <div><strong id="peak">—</strong> m/s</div>
+            <canvas id="chart" aria-label="各模式日末全场纬向风扰动绝对值峰值"></canvas>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <section id="workspace" hidden></section>
+    <footer>
+      <div class="counter">
+        <span><b class="dot"></b><b id="state" aria-live="polite">载入试验</b></span>
+        <div><strong id="day">—</strong><span id="total"></span></div>
+      </div>
+      <div class="player">
+        <button id="prev" title="上一帧" aria-label="上一帧"><i data-i="prev"></i></button>
+        <button id="play" title="播放 / 暂停 · 空格" aria-label="播放回放"><i data-i="play"></i></button>
+        <button id="next" title="下一帧" aria-label="下一帧"><i data-i="next"></i></button>
+        <button id="rate" title="切换播放速度">1×</button>
+      </div>
+      <div class="track">
+        <div class="row">
+          <button id="switchTime" type="button" aria-pressed="false" title="查看日平均场">日平均</button>
+          <div id="caption"></div>
+          <button id="follow" hidden>跟随最新</button><span id="step"></span>
+        </div>
+        <input id="scrub" type="range" min="1" max="15" value="1" aria-label="选择帧" />
+        <div id="labels"></div>
+      </div>
+      <button id="export"><i data-i="export"></i>导出结果</button>
+    </footer>
+    <div id="toast" role="status" hidden></div>
+    <dialog id="panel" aria-labelledby="modalTitle">
+      <div class="row modalHead">
+        <h2 id="modalTitle"></h2>
+        <button id="close" aria-label="关闭"><i data-i="close"></i></button>
+      </div>
+      <div id="body"></div>
+    </dialog>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

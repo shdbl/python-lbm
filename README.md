@@ -9,7 +9,7 @@
 [![CI](https://github.com/shdbl/python-lbm/actions/workflows/ci.yml/badge.svg)](https://github.com/shdbl/python-lbm/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-基于 Watanabe & Kimoto（2000）的 T42L20 CLASSIC 干线性斜压模式框架，用统一的 Python 接口完成**生成背景态 → 生成强迫 → 运行模式 → 后处理**四步流程，无需安装 Fortran 编译器。
+基于 Watanabe & Kimoto（2000）的 T42L20 CLASSIC 干线性斜压模式框架，**同时提供统一的 Python 脚本接口与本地交互式三维模拟控制台**，完成**生成背景态 → 生成强迫 → 运行模式 → 后处理**四步流程，无需安装 Fortran 编译器。
 
 [用户手册](https://python-lbm.shdbl.eu.org/) · [一页速查卡](https://python-lbm.shdbl.eu.org/user-guide/cheatsheet.html) · [快速开始](https://python-lbm.shdbl.eu.org/getting-started/quickstart.html) · [API 参考](https://python-lbm.shdbl.eu.org/reference/api/index.html) · [数值验证](https://python-lbm.shdbl.eu.org/science/reproduction-accuracy.html)
 
@@ -19,7 +19,8 @@
 
 ## 主要特性
 
-- **统一 Python 接口 + C++ 加速**：一个 `LBM` 对象管完全流程，支持多线程 C++ 原生积分，默认开启自适应调步。
+- **双工作流（Python 脚本 + 交互式控制台）**：既支持 `LBM` Python API 做科研脚本与批处理，也自带离线本地 Web 三维模拟控制台（`python-lbm studio` 一行启动），支持地图选点、垂直廓线实时预览、多气压层球面可视化与试验档案管理。
+- **C++ 多线程加速 + 高精度复现**：默认开启自适应调步，与原版 Fortran LBM 的 30 天 200 hPa 位势高度扰动误差在 3.06 × 10⁻⁸% 量级。
 - **内置配套气候数据**：安装时自动带上由 NOAA 原始资料独立重建的 1958–1997 年 NCEP/NCAR 月平均气候态、地面气压和 ETOPO5 地形。
 - **多种强迫与背景输入**：支持理想热源、二维加热场、三维气压层加热、σ 层多变量强迫及原版 Gtool/GRD 文件。
 - **科研友好输出**：直接导出 NetCDF / xarray 与经典 GRD，自动记录配置和输入来源，支持分步运行、批处理与断点续跑。
@@ -51,6 +52,20 @@ print(ds.sizes)  # {'day': 1, 'lev': 20, 'lat': 64, 'lon': 128}
 ```
 
 输出为相对于基本态的气象场扰动（包含 `psi`、`chi`、`u`、`v`、`w`、`t`、`z`、`p`），可直接用 `xarray` 分析和绘图。每次新试验请使用独立的工作目录。
+
+## python-lbm 模拟控制台
+
+除了编写 Python 脚本外，`python-lbm` 还内置了本地离线交互式三维模拟控制台。安装后一行命令即可启动并自动打开浏览器：
+
+```bash
+python-lbm studio
+```
+
+也可在源码目录双击 [python-lbm.cmd](python-lbm.cmd)，或执行 `python -m python_lbm.studio --open --example`（首次运行会在空的 `studio-runs/` 中生成 15 天西太平洋加热示例）。页面离线运行，支持球面地图选点、垂直廓线实时预览、200/500/850 hPa 等多气压层切换、试验档案管理与 NetCDF 导出；已有命令行试验也可通过 `--watch` 只读接入逐日结果。
+
+![python-lbm 交互式模拟控制台界面](docs/_static/studio-home.png)
+
+[控制台使用说明](docs/studio.md)
 
 ## 与原版 Fortran LBM 的四步对应
 

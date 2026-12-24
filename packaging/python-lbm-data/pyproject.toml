@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "python-lbm-data"
-version = "0.1.1"
+version = "0.2.0"
 description = "Independently reconstructed NOAA NCEP/NCAR R1 and ETOPO5 sample climate data for python-lbm"
 readme = "README.md"
 license = "MIT"
